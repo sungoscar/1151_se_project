@@ -1,198 +1,526 @@
-下面是共用部分的完整規格。你確認後，我就照最後的實作順序，一次寫一個檔案給你確認。
+# 管院空間管理系統
 
----
-教室借用與正式排課管理規則
+> 115 學年度第 1 學期軟體工程學期專案｜**共用公版與三模組開發規格 v3.1**  
+> 適用分支：`first` → `main`（公版基礎）；後續 `feature/space`、`feature/booking`、`feature/course`  
+> **文件性質：本 README 整合原本的 `README.md` 與 `README_local.md`，是組員唯一的正式開發規格；「目前已實作」與「接下來必須開發」需明確區分。**
 
-借用審核順序： Booking 模組不區分學生或教師身分，原則上依申請時間先後審核。先申請者具有優先審查順序，但須經管理員核准後才正式取得教室使用權。
+## 0. 組員先讀：決策摘要與目前狀態
 
-重複申請： 同一帳號不得重複申請同一間教室的重疊時段，但可以申請不同教室。不同使用者可以申請相同教室及時段，由管理員進行審核。
+本專案由三人分別負責 **Space（管院空間查詢）**、**Booking（空間／物品預約借用）**、**Course（志願排課）**，並使用同一套登入、資料庫、教室主表與前端公版。完整整合需讓借用及排課使用一致的教室占用資訊。
 
-借用用途： 所有申請均須填寫實際用途，系統依用途區分一般借用及正式排課需求。
+### 0.1 已確認的業務規則
 
-教師代借： 學生可協助教師提出教室使用需求。若用途為會議、講座或其他非正式課程活動，依 Booking 一般借用流程處理；若用途為正式授課、補課或整學期課程安排，則應交由 Course 模組處理。
+1. **一般借用依申請時間先後審核**：Booking 不因申請人是學生、教師或教師代借而自動提高優先權；較早送出者優先受理，但仍須管理員核准才取得使用權。
+2. **多人可以同時申請**相同教室、重疊時段，處於 `pending` 的借用不鎖住教室；但同一帳號不能對同一教室重複送出重疊時段的有效借用申請。
+3. **一筆借用申請只對應一間教室**；使用者可另送其他教室的申請，不設固定申請間數上限。須填寫實際用途。
+4. **學生可以協助教師提出需求**：會議、講座等非正式課程活動仍屬 Booking；正式授課、補課、整學期課程需求則進 Course，由教師或管理員確認，學生不因此取得教師角色權限。
+5. **教師排課志願允許重疊**，交由管理員人工協調；志願尚未正式排定時，不占用教室。
+6. **已核准的一般借用與已正式排定的課程都占用教室**；同一教室、重疊時段不得同時有兩個有效占用。已核准借用不得被後續課程或其他申請直接覆蓋。
+7. **待審核借用遇到教師正式排課需求**：由管理員查看兩者申請時間、用途、實際課程需要並協調處理；不自動將學生退件，也不因教師身分一律優先。正式排課前必須先處理相關衝突申請，確保不與既有核准占用重疊。
+8. **Course 需支援單次排課與整學期每週固定排課**；管理員可調整整學期固定時段，也可只調整某一週。單週調課需釋放原週次占用、建立新週次占用，不影響其他週。
+9. **借用取消**：`pending` 可由申請者自行取消；`approved` 後須交由管理員處理；已借出需先完成實際歸還或異常處理。
+10. **物品借用管理數量**：可一次借用多項物品，核准時檢查指定時間的剩餘庫存，不可超借；未核准申請不預先保留庫存。
 
-正式排課權限： 學生代教師提出正式排課需求時，須註明委託教師及用途，並經教師或管理員確認；學生不因此取得教師帳號的排課管理權限。
+> **先申請先審核 ≠ 先送出就占用。** 衝突排序與最後核准是兩件事。Booking 的一般申請依時間排序；Course 的正式排課由管理員負責協調，不可擅自取消已核准借用。
 
-排課衝突： 教師之間可以提出相同教室與時段的排課志願，由管理員協調。正式排課前須檢查既有借用及課程；若與待審核借用衝突，由管理員協調處理，不得自動覆蓋申請。
+### 0.2 目前程式狀態（以 `first` 分支公版為準）
 
-已核准保障： 無論申請者身分及用途為何，已核准的教室借用不得因後續排課或其他申請而直接取消或調整。
+| 範圍 | 目前狀態 | 組員應如何處理 |
+|---|---|---|
+| FastAPI `main.py`、三模組 Router 掛載 | **已有程式** | 沿用，不重建入口 |
+| PostgreSQL 連線、`users` 與基本 `spaces` | **已有程式** | 共用；修改結構先協調 |
+| 註冊、登入、登出、審核、退件與前端頁面 | **已有程式，尚須整合測試與安全性改善** | 不另造第二套帳號 |
+| `www/common/common.css` 與 `common.js` | **已有公版** | 組員統一使用 |
+| Space / Booking / Course | **Router、DB 函式與首頁為空殼** | 各負責人實作 |
+| Booking／Course 共用占用檢查 | **尚未實作** | 按第 7 節共用契約開發 |
+| 單次／固定排課、單週調課、學生代教師排課需求 | **規格已決定，程式尚未實作** | Course 負責 |
 
-教室占用： 待審核借用及教師排課志願不正式占用教室，只有已核准借用或已正式排定的課程才占用教室時段。
+## 一、老師要求與三人模組分工
 
-# 共用部分規格
+| 模組 | 程式目錄 | API 前綴 | 必做功能 |
+|---|---|---|---|
+| 共用 Core | `core/`、`www/common/` | `/api/auth` | 註冊、帳號審核、登入／登出、所有模組共用使用者 |
+| Space | `modules/space/`、`www/space/` | `/api/space` | 管理員增刪修改教室、免登入瀏覽教室資訊、360° 全景照片、管院平面圖與位置 |
+| Booking | `modules/booking/`、`www/booking/` | `/api/booking` | 教室每週借用狀況、申請空間與多項物品、管理員審核及意見、領用／歸還、借用紀錄 |
+| Course | `modules/course/`、`www/course/` | `/api/course` | 教師新增／修改／刪除自己的課程志願、課程清單、管理員管理所有課程與指派教師、週日曆、衝突清單、拖曳調課 |
 
-## 一、專案結構
+**完整整合目標：** Space 查到的教室可直接供 Booking 選用；Booking 的借用與 Course 的正式課程必須反映在同一個教室占用判斷中。每位組員需保留合理的 Git Commit 紀錄。
 
-```
-project/
-├── main.py                  # 建立 app、session、建表、掛 router、開放 www
-├── pyproject.toml           # fastapi[standard]、itsdangerous、python-multipart
-├── .gitignore               # .venv/、__pycache__/、app.db
-├── README.md
+## 二、使用技術與專案結構（對齊 `first` 實際程式）
+
+| 部分 | 技術 |
+|---|---|
+| Python／依賴 | Python 3.12、`uv`、`pyproject.toml`、`uv.lock` |
+| 後端 | FastAPI，三個模組均使用 `APIRouter` |
+| 資料庫 | PostgreSQL，`psycopg 3`；**不是 SQLite** |
+| Session | Starlette `SessionMiddleware`（Cookie 簽章，不代表加密） |
+| 前端 | HTML、CSS、JavaScript；共用 `common.js`、`common.css`，Fetch API；不使用前端框架 |
+
+```text
+ibs_system/
+├── main.py                  # 已有：建立 App、初始化 DB、掛上 Router、提供 www
+├── pyproject.toml           # 已有：依賴
+├── uv.lock                  # 已有：鎖定依賴
+├── .python-version          # 已有：3.12
+├── .env.example             # 已有：連線設定範例
+├── .gitignore               # 已有：排除 .env/.venv 等
+├── README.md                # 本文件
 ├── core/
-│   ├── __init__.py
-│   ├── config.py            # 設定值
-│   ├── database.py          # 連線、建 users/spaces、預設資料
-│   ├── auth.py              # 權限檢查函式
-│   └── router.py            # /api/auth
+│   ├── config.py            # 已有：DATABASE_URL / SECRET_KEY / ALLOW_SELF_REGISTER
+│   ├── database.py          # 已有：get_connection、users/spaces、預設資料
+│   ├── auth.py              # 已有：登入與角色檢查
+│   └── router.py            # 已有：/api/auth
 ├── modules/
-│   ├── __init__.py
-│   ├── space/   (__init__.py, router.py, db.py)
-│   ├── booking/ (__init__.py, router.py, db.py)
-│   └── course/  (__init__.py, router.py, db.py)
+│   ├── space/               # 已有空殼：router.py、db.py
+│   ├── booking/             # 已有空殼：router.py、db.py
+│   └── course/              # 已有空殼：router.py、db.py
 └── www/
-    ├── index.html  index.css  index.js
-    ├── common/
-    │   ├── common.css  common.js
-    │   ├── login.html  login.css  login.js
-    │   ├── register.html  register.css  register.js
-    │   └── admin_users.html  admin_users.css  admin_users.js
-    ├── space/   booking/   course/        # 各組員自己的頁面
+    ├── index.html          # 已有
+    ├── index.css           # 已有
+    ├── index.js            # 已有
+    ├── common/             # 已有：common.css/common.js、login/register/admin_users
+    ├── space/index.html    # 已有空殼
+    ├── booking/index.html  # 已有空殼
+    └── course/index.html   # 已有空殼
 ```
 
-**模組空殼**：三個模組的 `router.py`、`db.py` 先由你建成空殼，`main.py` 也預先接好三個模組。組員只要往自己的資料夾裡填內容，完全不用動 `main.py`，合併時就不會衝突。
+**規則：** 三個模組的 Router 已由 `main.py` 掛載；模組組員原則上只改自己的 `modules/<module>/`、`www/<module>/`，不要重新建立 `app`、Session、`users` 或 `spaces`。新增共用程式（例如 `core/availability.py`）屬於**後續待實作**，必須先由三人協調維護人員。
 
-## 二、`core/config.py`
+## 三、安裝、啟動與本機測試
 
-| 設定 | 值 | 說明 |
+### 3.1 建立資料庫
+
+先安裝並啟動 PostgreSQL，透過 pgAdmin 或 psql 執行：
+
+```sql
+CREATE DATABASE ibs_system;
+```
+
+### 3.2 設定 `.env`
+
+Windows PowerShell（位於有 `main.py` 的專案根目錄）：
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+將連線字串改成自己的本機帳密：
+
+```dotenv
+DATABASE_URL=postgresql://postgres:你的本機密碼@localhost:5432/ibs_system
+```
+
+每位組員各自設定自己的 `.env`，**絕不可將真實密碼提交至 Git**。密碼若含特殊字元，應依 PostgreSQL URI 規則編碼。`SECRET_KEY` 建議使用 `.env` 配置一組長且隨機的值；目前程式仍有預設固定金鑰，開放網路前必須移除預設值。
+
+### 3.3 安裝與啟動
+
+```powershell
+uv sync
+uv run fastapi dev main.py
+```
+
+若已將 FastAPI 等依賴安裝在其他 Python 環境，可改用 `fastapi dev main.py`；但組員協作以 `uv sync` 的鎖定依賴版本為標準。**啟動會先連線資料庫並初始化資料表，資料庫未就緒會無法啟動。**
+
+| 網址 | 功能 |
+|---|---|
+| http://127.0.0.1:8000/ | 首頁 |
+| http://127.0.0.1:8000/common/login.html | 登入 |
+| http://127.0.0.1:8000/common/register.html | 註冊 |
+| http://127.0.0.1:8000/common/admin_users.html | 管理員帳號管理 |
+| http://127.0.0.1:8000/docs | FastAPI API 測試頁 |
+| http://127.0.0.1:8000/space/ | Space 空殼首頁（待實作） |
+| http://127.0.0.1:8000/booking/ | Booking 空殼首頁（待實作） |
+| http://127.0.0.1:8000/course/ | Course 空殼首頁（待實作） |
+
+### 3.4 測試帳號（僅限本機開發）
+
+目前初始化程式會建立以下測試帳號，密碼均為 `1234`：
+
+| 帳號 | 身分 | 狀態 |
 |---|---|---|
-| `DB_NAME` | `"app.db"` | 資料庫檔名 |
-| `SECRET_KEY` | 一段字串 | session 簽章（作業用，寫在程式裡） |
-| `ALLOW_SELF_REGISTER` | `True` | `False` 時關閉自行註冊 |
+| `admin` | 管理員 | `active` |
+| `teacher1` | 教師 | `active` |
+| `student1`、`student2` | 學生 | `active` |
+| `pending1` | 學生 | `pending` |
+| `rejected1` | 教師 | `rejected` |
 
-## 三、資料表（`core/database.py`）
+測試空間：203、204、441、443 教室。**以上帳密不得用於公開部署或真實資料。**
 
-**users**
+### 3.5 資料庫重設（危險操作）
+
+既有指令：
+
+```powershell
+uv run python -m core.database reset
+```
+
+程式會要求輸入 `yes`，然後執行 `DROP SCHEMA public CASCADE`，**刪除全部模組的資料表及資料**。僅可在可丟棄的個人測試庫使用；**不可當作日常修改欄位的方法**，也不可對共用／正式資料庫執行。新增欄位採經組員審查的 SQL Migration（例如版本化 `ALTER TABLE`），並保留原有資料。
+
+## 四、共用帳號與權限（目前已有程式）
+
+### 4.1 使用者與操作權限
+
+| 功能 | 訪客 | 學生 | 教師 | 管理員 |
+|---|:---:|:---:|:---:|:---:|
+| 瀏覽 Space 教室、平面圖、360° | ✓ | ✓ | ✓ | ✓ |
+| 一般借用申請及自己的紀錄 | — | ✓ | ✓ | ✓ |
+| 自行取消自己的 `pending` 借用 | — | ✓ | ✓ | ✓ |
+| 提交代教師排課需求（**待開發**） | — | ✓ | ✓ | ✓ |
+| 管理自己的課程志願 | — | — | ✓ | ✓ |
+| 管理所有課程、正式排課與拖曳調課 | — | — | — | ✓ |
+| 管理教室、審核借用、借出歸還、審核帳號 | — | — | — | ✓ |
+
+> 「學生代教師排課需求」只是代為提交，**不使學生取得 `teacher` 角色**；是否接受委託由教師或管理員確認。
+
+### 4.2 現有 `users` 表
+
+| 欄位 | PostgreSQL 型態 | 說明 |
+|---|---|---|
+| `id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | 主鍵 |
+| `username` | `VARCHAR(20)` | 唯一帳號；現行 API 驗證為 **4–20 碼英數** |
+| `password` | `TEXT` | **現行程式以明文儲存（待修正為密碼雜湊）** |
+| `name` | `TEXT` | 姓名 |
+| `role` | `TEXT` | `student` / `teacher` / `admin` |
+| `status` | `TEXT` | `pending` / `active` / `rejected` |
+| `review_comment` | `TEXT` | 退件原因 |
+| `reviewed_at` | `TIMESTAMP(0)` | 最後審核時間 |
+| `created_at` | `TIMESTAMP(0)` | 申請時間 |
+
+自行註冊只能選 `student` 或 `teacher`，經管理員審核後才可登入。被退件者可修改姓名／身分後重新申請。管理員可以直接建立包含管理員身分的帳號。
+
+### 4.3 現有共用 API（前綴 `/api/auth`）
+
+| Method | 路徑 | 權限與說明 |
+|---|---|---|
+| GET | `/config` | 公開，查詢是否開放自行註冊 |
+| POST | `/register` | 公開，送出 `username`、`password`、`name`、`role` |
+| POST | `/login` | 公開，登入；`pending`、`rejected` 回傳 403 |
+| POST | `/reapply` | 退件者重送申請 |
+| POST | `/logout` | 登出、清除 Session |
+| GET | `/me` | 登入者資訊 |
+| GET | `/users` | 管理員帳號清單，可按 `status` 篩選 |
+| POST | `/users` | 管理員直接新增帳號 |
+| POST | `/users/{id}/approve` | 管理員核准，可更正身分 |
+| POST | `/users/{id}/reject` | 管理員退件，原因必填 |
+
+後端共用 `get_current_user(request)`、`check_login(request)`、`check_role(request, *roles)`；現行程式從 Session 讀取使用者 ID、姓名及角色。**待修正：敏感操作須重新查資料庫確認 `status='active'` 與最新角色，不能永遠相信過期的 Session 角色。**
+
+統一 HTTP 錯誤：400 參數／狀態錯誤；401 未登入；403 權限不足；404 查無資源；409 建議用於教室或庫存占用衝突（**新模組約定**）。
+
+## 五、Space 模組規格
+
+### 5.1 現有共用 `spaces` 表
 
 | 欄位 | 型態 | 說明 |
 |---|---|---|
-| id | INTEGER PK | 自動編號 |
-| username | TEXT UNIQUE NOT NULL | 帳號 |
-| password | TEXT NOT NULL | 密碼（作業用明文） |
-| name | TEXT NOT NULL | 姓名 |
-| role | TEXT NOT NULL | `student` / `teacher` / `admin` |
-| status | TEXT NOT NULL | `pending` / `active` / `rejected` |
-| review_comment | TEXT DEFAULT '' | 退件原因 |
-| reviewed_at | TEXT | 最後審核時間 |
-| created_at | TEXT NOT NULL | 申請時間 |
+| `id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | 三模組唯一教室 ID |
+| `code` | `TEXT UNIQUE` | 教室編號，如 `203` |
+| `name` | `TEXT` | 顯示名稱 |
+| `capacity` | `INTEGER` | 容納人數，大於 0 |
 
-**spaces**（基本版，其他欄位等和組員確認後再補）
+Space 組員負責管理教室基本資訊、360° 全景、平面圖及教室位置。需要樓層、設備、全景資源、座標、`is_active` 等擴充欄位時，**先與其他兩位確認 Migration**，不要直接覆寫 `core/database.py` 建表流程。
 
-| 欄位 | 型態 | 說明 |
+### 5.2 必要行為
+
+- 所有人（含訪客）可查教室基本資訊及 360°、平面圖；管理員可增、修、停用教室。
+- Booking 與 Course 使用 `spaces.id` 外鍵，不自行再建立教室主表。
+- 有歷史借用或課程的教室不應直接硬刪除；應停用，避免參照失效。
+- 選擇教室後可導向 Booking，並帶入教室 ID（由前端連結完成即可）。
+
+## 六、Booking 模組規格（待開發）
+
+### 6.1 申請與審核
+
+- 登入且 `active` 才能申請。每筆申請一間教室，欄位至少：申請者、`space_id`、使用日期、起訖時間、實際用途；需要物品時可選多項及數量。
+- 一般申請以**提交時間**先後排列與優先審查，**不是自動先搶先贏**；管理員仍須核對用途與衝突並核准或退件。
+- 不同使用者可申請相同教室及重疊時段；`pending` 申請不占用教室，也不阻擋其他待審核申請。
+- 同一帳號對相同教室、重疊時段已有 `pending`／`approved` 等有效申請時，不得再次重複申請；申請不同教室或不重疊時段可行。
+- 同一教室／時段核准其中一件後，其他衝突的待審核申請應由管理員處理並記錄理由；**不得留下將來可直接核准的衝突案件**。
+- 已正式排定課程的時段不得核准一般借用；已核准借用、已借出使用時段亦不可重複核准。
+- 審核動作須再次檢查教室與物品可用性。衝突回傳 409，讓前端提示重新選時段／由管理員協調。
+- 使用者可自行取消自己的 `pending`；已 `approved` 需管理員取消，不能由課程排定流程自動取消。
+
+### 6.2 教師代借與正式課程
+
+- 申請表填寫「用途類型」、「用途說明」，代教師申請時附「委託教師」（可選，依有無代辦決定）。
+- **會議、講座、研討等非正式課程**：不論誰提出，走 Booking 一般審核；學生代借不額外加權。
+- **正式授課、補課、整學期固定課程**：不在 Booking 建立正式借用，應導向 Course 的「學生代教師排課需求」流程（第七節）。
+- 用途須由管理員核對；若申請類型填錯，請申請者更正／改走正確流程，不得用文字「代老師」直接取得排課權限。
+
+### 6.3 物品與領用歸還
+
+- 物品至少有名稱、總量；每筆申請可包含多個物品及各自數量。
+- 庫存依**借用日期與時段**計算已核准／已借出的同時段預留量；待審核不先保留數量。
+- 核准時若可用庫存不足，不得核准；若部分項目不足，第一版採**整筆退回協調**，不自動核准超量。
+- 管理員登記鑰匙及物品借出、確認歸還，保留實際數量與時間。當發生未歸還或數量異常，標記待管理員處理。
+- 使用者可查看自己的借用紀錄；管理員可查看全部、排序與審核意見。
+
+### 6.4 狀態（Booking 專用）
+
+| status | 說明 | 對指定使用時段是否形成有效占用 |
 |---|---|---|
-| id | INTEGER PK | 自動編號 |
-| code | TEXT UNIQUE NOT NULL | 教室編號 |
-| name | TEXT NOT NULL | 顯示名稱 |
-| capacity | INTEGER NOT NULL | 容納人數 |
+| `pending` | 待審核 | 否 |
+| `approved` | 已核准 | 是 |
+| `rejected` | 已退件 | 否 |
+| `cancelled` | 已取消 | 否 |
+| `checked_out` | 已借出 | 是 |
+| `returned` | 已歸還 | **保留歷史使用紀錄**，不可將過去已使用時段視為從未占用 |
 
-**函式**：`get_connection()`、`create_tables()`、`insert_default_data()`、`init_db()`
+狀態轉換：`pending → approved/rejected/cancelled`；`approved → checked_out/cancelled（管理員）`；`checked_out → returned（管理員）`。已歸還不可直接刪除歷史。
 
-**預設資料**（只在資料表是空的時候放入）
+## 七、Course 模組規格（待開發）
 
-| 帳號 | 密碼 | 姓名 | 角色 | 狀態 |
-|---|---|---|---|---|
-| admin | 1234 | 系統管理員 | admin | active |
-| teacher1 | 1234 | 王老師 | teacher | active |
-| student1 | 1234 | 林同學 | student | active |
-| student2 | 1234 | 陳同學 | student | active |
-| pending1 | 1234 | 張同學 | student | pending |
-| rejected1 | 1234 | 李同學 | teacher | rejected（原因：身分不符，請確認） |
+### 7.1 課程、志願與正式排課
 
-空間：203 教室（40 人）、204 教室（40 人）、441 教室（10 人）、443 教室（12 人）
+- 教師可新增、查看、修改、刪除**自己的**課程與排課志願；不得修改他人課程。
+- 管理員可管理所有課程、指派教師、查看全部志願及時間衝突清單，並透過**拖曳（drag and drop）**調整課程日期／時間。
+- 教師提出的志願允許相互衝突，**不直接占用**教室；管理員協調後才正式排定。
+- 支援 `single`（指定日期）及 `weekly`（每週固定、指定學期起訖日期與星期）兩種排課。
+- 管理員可調整**整學期固定時段**，或只調整**某一週**；後者用單週例外紀錄，不可不小心改動其他週。
+- 單週移動時需解除原日期／時段占用、建立新日期／時段占用；單週取消則只解除該次占用。週日曆反映最後有效結果。
+- 修改已正式排定課程的時間或教室，必須重新檢查其他正式課程、已核准借用；教師可提出調整需求，但不可繞過管理員的正式衝突確認。
 
-## 四、權限函式（`core/auth.py`）
+### 7.2 學生協助教師提出正式排課需求（額外整合功能）
 
-| 函式 | 行為 |
+1. 使用者選擇「正式授課／補課」時，系統進入 Course 排課需求表單，不建立 Booking 一般借用。
+2. 學生填寫委託教師、課程名稱、`single/weekly`、希望教室及日期時間；保留 `requested_by_user_id`。
+3. 建立「待確認」需求，**不占用教室**、學生無法直接變更教師的正式課程。
+4. 管理員或對應教師確認委託及用途；如資料不完整，可退回或要求更正。
+5. 管理員與其他教師志願、已核准借用及正式課程檢查並協調，完成後才轉為正式排課。
+6. 即使學生代教師提交，也**不因帳號變為教師權限**；日後只有被指派的教師及管理員可操作相應課程。
+
+> 這項「學生代教師提交需求」是本組追加功能，**不是 `first` 公版已完成的功能，也不是老師簡報強制指定的介面**。Course 組員需在實作前確認與 Booking 的導頁欄位。
+
+### 7.3 期間與單週例外（建議結構）
+
+- `course_courses`：課程名稱、教師 `teacher_id`、基本資料。
+- `course_schedules`：`course_id`、`space_id`、`schedule_type`、`usage_date`（single）、`start_date/end_date/weekday`（weekly）、`start_time/end_time`、`status`（志願／正式）。
+- `course_schedule_exceptions`：原 `schedule_id`、`original_date`、`action`（取消／移動）、`new_date`、`new_space_id`、`new_start_time/new_end_time` 等。**以原日期識別特定週次**，避免一週調課影響其他週。
+- `course_delegated_requests`（新增功能）：`requested_by_user_id`、`teacher_id`、用途／課程、排課類型、希望時間及教室、狀態、確認／處理者。
+
+上述是**建議資料表契約，尚未存在於公版**。各模組可增加內部欄位，但不可擅自更改共用欄位含義。
+
+## 八、跨模組資料契約與衝突判斷（必須共同遵守）
+
+### 8.1 共用欄位與格式
+
+| 欄位／概念 | 統一規則 |
 |---|---|
-| `get_current_user(request)` | 有登入回傳 `{id, name, role}`，沒登入回傳 `None` |
-| `check_login(request)` | 沒登入丟 401「請先登入」 |
-| `check_role(request, *roles)` | 角色不符丟 403「沒有權限使用此功能」 |
+| `space_id` | `INTEGER`，外鍵到 `spaces.id`；不可只靠教室名稱比對 |
+| `user_id`／`teacher_id` | 外鍵到共用 `users.id` |
+| `usage_date` | 日期 `YYYY-MM-DD`，單日借用／單次課程 |
+| `start_time`、`end_time` | `HH:MM`、24 小時制；`start_time < end_time`；第一版不跨午夜 |
+| `created_at` | 申請時間，用於排序；以資料庫建立時間為準，不相信前端自報時間 |
+| `schedule_type` | Course 使用 `single`、`weekly` |
+| `start_date`、`end_date` | 每週固定課程的起訖日期，包含首尾日期 |
+| `weekday` | ISO 1–7（週一為 1，週日為 7） |
+| `original_date` | 每週課程某一週的原定日期，例外處理須依此識別 |
+| `status` | **各模組狀態獨立定義**；不可直接把 Booking 狀態套到 Course |
+| 時區 | `Asia/Taipei`；目前公版資料表用本地 `TIMESTAMP(0)`，不要自行混用 UTC 字串 |
 
-session 只存 `user_id`、`name`、`role`。
+**時間重疊判斷：** `A.start_time < B.end_time AND B.start_time < A.end_time`；10:00–12:00 與 12:00–14:00 不重疊。教室判斷須同時看日期與 `space_id`。
 
-## 五、帳號 API（`core/router.py`，前綴 `/api/auth`）
+### 8.2 什麼時候占用教室？
 
-| 方法 | 網址 | 權限 | 參數 | 功能 |
-|---|---|---|---|---|
-| GET | `/config` | 公開 | － | 回傳是否開放自行註冊，前端用來決定要不要顯示「註冊」 |
-| POST | `/register` | 公開 | username, password, name, role | 自行註冊，狀態為 pending |
-| POST | `/login` | 公開 | username, password | 登入 |
-| POST | `/reapply` | 被退件者 | username, password, name, role | 重新申請，狀態回到 pending |
-| POST | `/logout` | 已登入 | － | 登出 |
-| GET | `/me` | 已登入 | － | 目前登入者 |
-| GET | `/users` | 管理員 | status（選填） | 帳號清單 |
-| POST | `/users` | 管理員 | username, password, name, role | 直接建立帳號，狀態為 active |
-| POST | `/users/{id}/approve` | 管理員 | role（選填，用來更正身分） | 核准 |
-| POST | `/users/{id}/reject` | 管理員 | comment（必填） | 退件 |
-
-**驗證規則與訊息**
-
-| 情況 | 代碼 | 訊息 |
+| 需求 | 可以並存／重疊？ | 正式占用？ |
 |---|---|---|
-| 帳號不是 3～20 碼英文或數字 | 400 | 帳號須為 3～20 碼英文或數字 |
-| 密碼少於 4 碼 | 400 | 密碼至少 4 碼 |
-| 姓名空白 | 400 | 請填寫姓名 |
-| 自行註冊、重新申請時身分不是學生或老師 | 400 | 身分只能選擇學生或老師 |
-| 帳號重複 | 400 | 此帳號已被使用 |
-| 關閉自行註冊時呼叫 `/register` | 403 | 目前不開放自行註冊 |
-| 帳號或密碼錯誤 | 400 | 帳號或密碼錯誤 |
-| 登入時狀態為 pending | 403 | 帳號審核中，請等候管理員審核 |
-| 登入時狀態為 rejected | 403 | 回傳 `{status: "rejected", comment: 退件原因}`，前端顯示重新申請表單 |
-| 對非 rejected 的帳號重新申請 | 400 | 此帳號不需要重新申請 |
-| 審核非 pending 的帳號 | 400 | 此帳號不是待審核狀態 |
-| 退件未填原因 | 400 | 請填寫退件原因 |
+| Booking `pending` | 與其他待審核、教師志願可以並存 | 否 |
+| Course 志願與學生代教師「待確認」 | 可以並存；管理員協調 | 否 |
+| Booking `approved`／`checked_out` | 不可與其他有效占用重疊 | 是 |
+| Course 已正式排定 | 不可與其他有效占用重疊 | 是 |
+| Booking `returned` | 保留已完成的歷史使用時段 | 歷史紀錄保留 |
 
-管理員帳號只能由預設資料或其他管理員建立（`POST /users` 可以建立 admin）。
+### 8.3 共用查詢與並行控制約定
 
-## 六、`main.py`
+**目前尚無 `core/availability.py`。** 建議由共用 Core 負責人新增一個供 Booking、Course 呼叫的查詢服務，對外契約先固定為：
 
-1. 呼叫 `init_db()` 建共用表，再依序呼叫三個模組的 `create_tables()`、`insert_test_data()`
-2. 加入 `SessionMiddleware`
-3. `include_router`：auth、space、booking、course
-4. `/` 導向 `/index.html`
-5. 最後 mount `www`
+- 輸入：`space_id`、`usage_date`（或日期區間）、`start_time`、`end_time`，必要時排除正在修改的原紀錄 ID。
+- 輸出：占用衝突清單，至少包含來源 `booking/course`、紀錄 ID、實際日期、起訖時間、占用狀態；**區分「正式占用」與「待處理需求」**。
+- Course 需提供可被共用查詢使用的**有效課程實際日期**：把 weekly 依日期展開，套用單週取消／移動例外，避免同一堂課雙重占用。
+- Booking 核准、Course 正式排課與管理員拖曳調課均須使用同一套規則，且**在資料庫同一交易內重新檢查**。
+- PostgreSQL 可在操作時鎖定該教室的 `spaces` 列（例如 `SELECT ... FOR UPDATE`），讓同教室核准與排課依序執行，再做檢查及寫入；資源有多項時應固定鎖定順序，降低死鎖風險。
+- 發現衝突時回傳 HTTP 409，前端顯示衝突原因，不可只依據瀏覽器先前查到的空閒狀態直接核准。
 
-## 七、前端共用
+**模組責任：** Course 維護課程、週期和單週例外；Booking 維護借用及物品；共用時段檢查由 Core 整合。跨模組不得直接修改對方的業務狀態。開發共用服務之前，需在同一 PR 中共同審核介面及所需資料表。
 
-**`common.js`**
+## 九、共用前端公版與 API 約定
 
-| 函式 | 功能 |
-|---|---|
-| `escapeHtml(text)` | 防 XSS |
-| `api(url, options)` | 包裝 `fetch`；失敗時丟出含 `detail` 的錯誤，讓頁面顯示訊息 |
-| `getCurrentUser()` | 取得登入者，未登入時回傳 `null` |
-| `requireLogin(roles)` | 需要登入的頁面使用；未登入時跳到 `login.html?next=目前頁面`，角色不符時跳回首頁 |
-| `renderNavbar()` | 在頁面最上方產生導覽列 |
+### 9.1 已有前端公版（沿用，不重做）
 
-**導覽列**：系統名稱（連到首頁）、空間查詢、預約借用、排課；右側未登入時顯示「登入」和「註冊」（關閉自行註冊時不顯示註冊），登入後顯示「姓名（身分）」和「登出」，管理員多一個「帳號管理」。
+- `www/common/common.css`：`.container`、`.card`、`.btn`、`.btn-secondary`、`.btn-danger`、`.btn-small`、`.form-group`、`.table`、`.message`、`.tag`、`.tabs`、`.hidden` 等。
+- `www/common/common.js`：`renderNavbar()`、`requireLogin(roles)`、`goToLogin()`、`api(url, {method, data})`、`escapeHtml()`、`showMessage()`、`ROLE_NAMES`、`STATUS_NAMES`。
+- `api()` 目前會將 `data` 轉成 `FormData`，因此既有 `/api/auth` 用 `Form()` 收資料；新模組可沿用此方式，**若要改 JSON request，必須另外明確約定，不得假設共用函式會自動送 JSON**。
+- 每個模組頁面放在 `www/<module>/`，入口是 `index.html`；先引入共用 CSS/JS，再引入自己的 CSS/JS。不要複製第二份導覽列、登入頁或帳號系統。
+- 使用者輸入若插入 `innerHTML`，須先適當跳脫文字；涉及 HTML 屬性或 URL 也需做情境對應的安全處理。
 
-**`common.css`**：配色變數、導覽列、按鈕（主要、次要、危險）、表格、表單、訊息框、狀態標籤（待審核、已通過、已退件）。
+### 9.2 前端引用範例
 
-**頁面**
+```html
+<link rel="stylesheet" href="/common/common.css">
+<link rel="stylesheet" href="/booking/booking.css">
+<script src="/common/common.js"></script>
+<script src="/booking/booking.js"></script>
+```
 
-| 頁面 | 內容 |
-|---|---|
-| `index.html` | 公開首頁：三個模組的入口卡片 |
-| `login.html` | 登入表單；登入成功後回到 `next` 指定的頁面（沒有的話回首頁）；被退件時顯示退件原因和重新申請表單（姓名、身分、密碼） |
-| `register.html` | 註冊表單（帳號、密碼、確認密碼、姓名、身分）；送出後顯示「申請已送出，請等候管理員審核」 |
-| `admin_users.html` | 限管理員。分頁：待審核（核准時可改身分、退件時要填原因）、全部帳號（可依狀態篩選）、新增帳號 |
+### 9.3 新模組 API 路徑
 
-## 八、實作順序（每一步給你確認後再做下一步）
+- Space 前綴 `/api/space`；Booking 前綴 `/api/booking`；Course 前綴 `/api/course`。**路由空殼已存在，具體 CRUD 端點尚未實作**。
+- 各模組自行定義端點前，先確定對外的 `space_id`、時間格式、`status`、衝突回覆格式；避免其他模組依不穩定欄位開發。
+- 頁面隱藏按鈕不是權限控制；所有新增、修改、核准、退件及拖曳操作必須由後端驗證身分及權限。
 
-1. 專案初始化：`pyproject.toml`、`.gitignore`、資料夾與 `__init__.py`
-2. `core/config.py`、`core/database.py`
-3. `core/auth.py`
-4. `core/router.py`（帳號 API，用 `/docs` 測試）
-5. 三個模組空殼和 `main.py`
-6. `common.css`、`common.js`
-7. `index`、`login`、`register`、`admin_users` 頁面
-8. `README.md`，整體測一次後 commit 到 main
+## 十、Git 分支、資料庫變更與整合流程
 
----
+1. **先審核 `first` 的共用骨架、README 與啟動結果，再合併到 `main`。** PR 合併後各組員才從最新版 `main` 建立功能分支。
+2. 分支：`feature/space`、`feature/booking`、`feature/course`；共享修正另開 `feature/core-xxx`。
+3. 各人主要修改自己的 `modules/<module>/`、`www/<module>/`；不得直接改別人的業務狀態／資料表。
+4. 修改 `core/`、`main.py`、`www/common/`、`users`、`spaces`、共用 API 或共用占用服務前，須三人先協調並經 Pull Request 審查。
+5. 以小功能 Commit、開 PR、由至少另一位組員 Review；合併前執行相關測試。定期把 `main` 合回自己的分支（`git merge main`）。
+6. **不要提交 `.env`、本機資料庫備份或任何真實帳密**；不要用 `reset` 解決多人資料表版本不一致，改使用有版本紀錄的遷移 SQL。
+7. 共用變更在合併時要跑 Booking／Course 整合測試，不能只看 Git 無衝突。
 
-有兩點想先跟你確認：
+## 十一、安全性與目前技術債（開發公版需知）
 
-1. 帳號規則（3～20 碼英文或數字、密碼至少 4 碼）可以嗎？
-2. 專案名稱和系統名稱要用什麼？例如資料夾叫 `ibs_space_system`，頁面標題叫「管院空間管理系統」。
+`first` 目前是**課堂原型**，不是可公開部署的安全版本，下列事項請列為 Core 優先修正工作：
 
-這兩點確認後就從第 1 步開始。這份規格之後也要給組員看，需要的話我可以整理成一份文件。
+- `users.password` 現在是**明文**，登入 SQL 直接用帳號與明文比對；必須改密碼雜湊，升級時處理既有測試帳號。
+- `SECRET_KEY` 目前有程式內固定預設值；正式部署時強制使用環境變數，Cookie 使用 HTTPS、Secure 等設定。
+- `get_current_user()` 現在只讀 Session，未即時查 DB 帳號狀態與角色；需防止帳號被退件、停用或角色更改後仍沿用舊 Session 權限。
+- 使用 Cookie Session 的狀態變更路由需加 CSRF 防護，並驗證來源；單靠 Session 簽章不足。
+- `core/database.py` 的資料庫連線錯誤會回顯完整 `DATABASE_URL`；需遮蔽密碼，避免洩漏。
+- 登入、註冊與重新申請建議增設速率限制；測試帳號及 `1234` 密碼禁止外部環境使用。
+- SQLite 舊規格已淘汰；程式為 PostgreSQL，不得依舊文件建立 `app.db`。
+
+## 十二、驗收測試清單（完成前不得宣稱全部通過）
+
+### 12.1 共用公版（`first` 合併前至少手動測試）
+
+- [ ] PostgreSQL 能連線，`uv sync`、`uv run fastapi dev main.py` 可啟動。
+- [ ] 首頁、登入、註冊、管理員帳號管理頁正常載入。
+- [ ] `admin` 可登入、查看與核准註冊申請；`pending`、`rejected` 不可正常登入。
+- [ ] 學生無法呼叫管理員 API；登出後無法存取需要登入的 API。
+- [ ] `/api/space`、`/api/booking`、`/api/course` 空殼 Router 已掛載（目前沒有功能端點是正常的）。
+- [ ] `.env` 沒有被加入 Git；本機使用的是測試資料庫。
+- [ ] README 中「已實作／待開發」標示與現有程式一致。
+
+### 12.2 三模組完成後整合驗收
+
+- [ ] Space 公開查詢、360° 全景、教室平面圖，管理員可維護教室。
+- [ ] Space 新增或停用教室，Booking／Course 選單正確同步。
+- [ ] 不同使用者可提交同教室、同時段的待審核借用；同帳號相同教室重疊申請不能重複建立。
+- [ ] 管理員依送出時間審核，核准時阻止重疊占用；其他衝突待審核案件可正確處理。
+- [ ] 學生一般借用、教師一般借用、學生代教師一般借用均不自動取得特別優先權。
+- [ ] 學生代教師正式授課需求進 Course，管理員／教師確認前不占用；學生不可修改教師正式課程。
+- [ ] 單次課程、每週固定課程皆可排課與顯示週日曆。
+- [ ] 整學期調課正確更新整段期間；單週調課僅移除原週次並建立新週次占用。
+- [ ] 教師志願可衝突；正式課程不得與其他正式課程或已核准借用重疊。
+- [ ] 待審核借用與教師排課需求衝突時，管理員可協調，不自動刪除或退件。
+- [ ] 已核准借用不可被後續正式排課或拖曳調課覆蓋。
+- [ ] 管理員可用拖曳（drag and drop）改課程日期與時間，遇衝突阻止提交。
+- [ ] 待審核可自行取消，核准後須管理員處理；借出、歸還與歷史紀錄完整。
+- [ ] 多項物品同時段數量不足不能核准超借。
+- [ ] 兩個管理員同時操作，仍不會造成同教室時段重複核准／排課。
+- [ ] 各模組完整使用同一套登入、教室主表與前端公版。
+
+## 十三、合併 `first` 前的最終確認
+
+- 目前 `first` 的定位是**共用功能基礎公版**，不是已經完成三大模組功能的成品。
+- **可以作為下一階段三人分支開發起點**，但需先在 `first` 更新本 README，並在自己的 PostgreSQL 環境確認初始化、登入及帳號審核流程正常。
+- 核准／正式排課的共用服務、完整 Booking／Course DB 表及單週調課是**待開發**；先固定本文件第八節契約，再讓 Agent 開發。
+- 密碼雜湊、Session 角色更新、CSRF 與 DB 連線資訊遮蔽屬於 Core 的待修事項，不應誤認已完成。公開部署前必須修正。
+- 完成 `first` → `main` 合併後，三位組員應各自建立功能分支；不得同時直接推送業務程式到 `main`。
+
+**驗收的核心原則：需求可以重疊，但正式占用不得重疊；一般借用先申請先審核，正式排課由管理員協調；已核准的使用權不被後續需求覆蓋。**
+
+
+## 十四、公版操作補充（整合自舊版 `README_local.md`）
+
+> 這一節保留舊版本機開發說明中有用、但未在前面完整展開的操作細節。以本份 README 為唯一規格來源；舊 `README_local.md` 不應再作為另一份有效需求文件。
+
+### 14.1 帳號申請與重新審核流程
+
+```text
+學生／教師申請帳號
+       ↓
+    pending
+   ├─ 管理員核准 → active → 可以登入
+   └─ 管理員退件 → rejected → 修改資料後重新申請 → pending
+```
+
+- 自行註冊只能選 `student` 或 `teacher`；不能自行註冊為 `admin`。
+- 管理員可核准、退件、填寫理由，並可直接新增含 `admin` 身分的帳號。
+- 要暫停自行註冊，編輯 `core/config.py`：
+
+```python
+ALLOW_SELF_REGISTER = False
+```
+
+此設定會關閉註冊 API，前端依 `/api/auth/config` 回覆隱藏註冊入口。**這是既有公版可用的開關，不需要各模組自行重建。**
+
+### 14.2 既有帳號登入與錯誤回覆
+
+目前帳號尚未核准或已退件時，登入 API 會回傳 HTTP 403，`detail` 可能包含下列結構：
+
+```json
+{"message": "帳號審核中，請等候管理員審核", "status": "pending"}
+```
+
+```json
+{"message": "帳號申請未通過審核", "status": "rejected", "comment": "退件原因", "name": "...", "role": "..."}
+```
+
+> 上面是 `detail` 物件的範例，不一定是整個 HTTP 回應的最外層 JSON。各模組錯誤處理應先以既有 `api()` 行為為準，避免重複解析錯誤內容。
+
+### 14.3 後端資料庫、權限與前端公版使用範例
+
+後端 SQL 查詢請統一使用 `core.database.get_connection()` 與 PostgreSQL `%s` 參數，不得自行拼接使用者輸入：
+
+```python
+from core.database import get_connection
+
+with get_connection() as conn:
+    rows = conn.execute(
+        "SELECT * FROM spaces WHERE id = %s",
+        (space_id,),
+    ).fetchall()
+```
+
+目前共用權限檢查範例：
+
+```python
+from core.auth import get_current_user, check_login, check_role
+
+user = get_current_user(request)             # 公開頁面：未登入回 None
+user = check_login(request)                  # 必須登入
+user = check_role(request, "teacher", "admin")  # 限教師／管理員
+```
+
+> 上述函式目前由 Session 取得角色；在 Core 安全性修正完成前，不應假設帳號角色變更會立即反映。新增模組的敏感操作應由後端驗證權限。
+
+前端以 `common.js` 的 `api(url, { method, data })` 送出表單資料，使用 `renderNavbar()`、`requireLogin()`、`goToLogin()`、`showMessage()`、`escapeHtml()`；使用 `common.css` 提供的 `.container`、`.card`、`.btn`、`.form-group`、`.table`、`.tag` 等樣式。新的 API 若改用 JSON 請先約定，不得假定既有 `api()` 會自動傳 JSON。
+
+### 14.4 共用帳號的本機手動測試順序
+
+1. 訪客開啟首頁，可看見登入與註冊入口。
+2. 未登入進入帳號管理頁，應導向登入頁；直接呼叫管理員 API 也須被拒絕。
+3. 申請一個教師帳號，確認進入 `pending`。
+4. 以待審核帳號登入，確認顯示審核中，且不能取得正式登入狀態。
+5. 以 `admin` 登入，在帳號管理找到新申請。
+6. 退件並填寫原因，確認狀態為 `rejected`。
+7. 用退件帳號登入，確認顯示原因並允許修正資料後重新申請。
+8. 以 `admin` 核准重新申請，確認使用者可登入，導覽列顯示正確角色。
+9. 以 `admin` 直接新增測試帳號，確認新帳號可登入。
+10. 以 `student1` 登入，確認無法瀏覽或呼叫管理員限定功能。
+
+以上是**待執行的手動驗收步驟**，不代表這些測試已經完成。
+
+### 14.5 原始測試教室資料
+
+| 教室編號 | 容納人數 |
+|---|---:|
+| 203 | 40 |
+| 204 | 40 |
+| 441 | 10 |
+| 443 | 12 |
+
+這些是公版的初始化測試資料，並非正式管院教室清冊。空間主表後續由 Space 模組維護，Booking 與 Course 只共用其 `spaces.id`。
