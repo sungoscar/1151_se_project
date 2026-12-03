@@ -4,22 +4,157 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>空間查詢｜管院空間管理系統</title>
-    <!-- 先引入共用樣式，再引入本模組自己的 CSS -->
     <link rel="stylesheet" href="/common/common.css">
+    <link rel="stylesheet" href="/space/vendor/pannellum.css">
+    <link rel="stylesheet" href="/space/space.css">
 </head>
 <body>
-    <!-- 空殼頁面：由負責空間查詢模組的組員替換內容 -->
-    <main class="container">
-        <h1>空間查詢</h1>
-        <div class="card">
-            <p class="text-muted">此模組開發中。</p>
-        </div>
-    </main>
+    <main class="container space-container">
+        <header class="space-header">
+            <div>
+                <p class="eyebrow">NCNU COLLEGE OF MANAGEMENT</p>
+                <h1>管院空間查詢</h1>
+                <p class="text-muted">在官方平面圖定位空間，或切換列表快速瀏覽。</p>
+            </div>
+            <a id="manage-link" class="btn btn-secondary hidden" href="#management">管理教室與樓層</a>
+        </header>
+        <p class="notice">空間名稱與位置依管理學院發布的平面圖；容量、設備及借用資格僅顯示已確認資料。
+            <a href="https://cm.ncnu.edu.tw/p/406-1066-39100,r1554.php?Lang=zh-tw" target="_blank" rel="noopener noreferrer">查看官方來源</a>
+        </p>
+        <div id="message" role="status" aria-live="polite"></div>
 
-    <!-- 先引入共用 JS，再引入本模組自己的 JS -->
+        <section class="card search-panel" aria-labelledby="search-title">
+            <div class="search-heading">
+                <div>
+                    <h2 id="search-title">尋找空間</h2>
+                    <p class="text-muted">搜尋編號或名稱；條件會同步套用到平面圖與列表。</p>
+                </div>
+                <div class="view-switch" role="group" aria-label="顯示模式">
+                    <button id="view-list" class="view-switch-button active" type="button" aria-pressed="true">列表模式</button>
+                    <button id="view-map" class="view-switch-button" type="button" aria-pressed="false">平面圖模式</button>
+                </div>
+            </div>
+            <form id="filters" class="filter-grid">
+                <div class="form-group search-field">
+                    <label for="q">教室編號或名稱</label>
+                    <input id="q" name="q" maxlength="200" placeholder="例如：203、241、階梯教室" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="map-floor">樓層</label>
+                    <select id="map-floor" name="floor_id" aria-describedby="floor-help"></select>
+                </div>
+                <div class="form-group">
+                    <label for="filter-type">空間類型</label>
+                    <select id="filter-type" name="space_type">
+                        <option value="">全部用途</option><option>教學</option><option>研究</option><option>辦公</option><option>其他</option>
+                    </select>
+                </div>
+                <div class="form-group capacity-field">
+                    <label for="min-capacity">容量篩選</label>
+                    <div class="capacity-inputs">
+                        <input id="min-capacity" name="min_capacity" type="number" min="1" placeholder="最少">
+                        <span aria-hidden="true">—</span>
+                        <input id="max-capacity" name="max_capacity" type="number" min="1" placeholder="最多">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn" type="submit">搜尋</button>
+                    <button id="reset-filters" class="btn btn-secondary" type="button">清除條件</button>
+                </div>
+                <label id="inactive-filter" class="hidden"><input id="include-inactive" type="checkbox"> 包含停用教室</label>
+            </form>
+            <div id="floor-tabs" class="floor-tabs" role="group" aria-label="快速切換樓層"></div>
+            <p id="floor-help" class="sr-only">選擇的樓層會同時套用至平面圖與列表模式。</p>
+            <div id="selection-notice" class="selection-notice hidden" role="status"></div>
+        </section>
+
+        <div id="view-workspace" class="view-workspace">
+            <div id="browse-panel">
+                <section id="map-view" class="card view-panel hidden" aria-labelledby="map-title">
+                    <div class="section-heading">
+                        <div><p class="mode-kicker">平面圖模式</p><h2 id="map-title" tabindex="-1">官方樓層平面圖</h2></div>
+                        <p id="map-result-count" class="result-pill" role="status"></p>
+                    </div>
+                    <p class="text-muted map-instruction">點選圖面上的空間可前往列表查看詳細資訊。</p>
+                    <div id="floor-map" aria-live="polite">載入樓層中…</div>
+                </section>
+
+                <section id="list-view" class="card view-panel" aria-labelledby="list-title">
+                    <div class="section-heading">
+                        <div><p class="mode-kicker">列表模式</p><h2 id="list-title">空間列表</h2></div>
+                        <p id="result-count" class="result-pill" role="status"></p>
+                    </div>
+                    <div id="classroom-list" class="room-grid" aria-live="polite">載入空間中…</div>
+                    <div id="result-pages" class="pagination"></div>
+                </section>
+            </div>
+
+            <aside id="detail" class="card detail-panel hidden" aria-labelledby="detail-title" tabindex="-1"></aside>
+        </div>
+
+        <section id="management" class="card hidden" aria-labelledby="management-title">
+            <h2 id="management-title">管理員工作區</h2>
+            <p class="message message-info">管理編輯模式與公開瀏覽分開；更新座標後，主平面圖與局部位置預覽會共用同一筆百分比座標。</p>
+            <div id="admin-message" role="status" aria-live="polite"></div>
+            <div class="admin-columns">
+                <div><h3 id="room-form-title">新增教室</h3>
+                    <form id="room-form">
+                        <input name="id" type="hidden">
+                        <div class="two-columns">
+                            <div class="form-group"><label for="room-code">教室編號</label><input id="room-code" name="code" required maxlength="50"></div>
+                            <div class="form-group"><label for="room-name">教室名稱</label><input id="room-name" name="name" required maxlength="200"></div>
+                            <div class="form-group"><label for="room-capacity">已確認的容納人數</label><input id="room-capacity" name="capacity" type="number" min="1" max="100000"></div>
+                            <div class="form-group"><label for="room-floor">所在樓層</label><select id="room-floor" name="floor_id"></select></div>
+                        </div>
+                        <div class="form-group"><label for="room-description">教室說明</label><textarea id="room-description" name="description" maxlength="10000" rows="3"></textarea></div>
+                        <div class="form-group"><label for="room-equipment">設備資訊</label><textarea id="room-equipment" name="equipment" maxlength="5000" rows="2" placeholder="例如投影機、白板；未確認請留白"></textarea></div>
+                        <div class="form-group"><label for="room-source">資料來源／查證紀錄</label><textarea id="room-source" name="source" maxlength="2000" rows="2"></textarea></div>
+                        <div class="form-group"><label for="room-type">用途分類</label><input id="room-type" name="space_type" maxlength="80"></div>
+                        <div class="check-row"><label><input name="is_active" type="checkbox" checked> 啟用</label><label><input name="is_bookable" type="checkbox"> 核准開放借用／排課</label><label class="demo-control hidden"><input name="is_demo" type="checkbox"> 示範資料</label></div>
+                        <div class="form-group"><label for="booking-source">借用／排課核准依據</label><input id="booking-source" name="booking_source" maxlength="2000"></div>
+                        <fieldset><legend>教室在平面圖的位置</legend>
+                            <p class="text-muted">先選樓層，再點擊圖片定位；也可輸入 0–100 的百分比座標。</p>
+                            <div id="marker-editor"></div>
+                            <div class="two-columns">
+                                <div class="form-group"><label for="marker-x">X（%）</label><input id="marker-x" name="marker_x" type="number" min="0" max="100" step="0.01"></div>
+                                <div class="form-group"><label for="marker-y">Y（%）</label><input id="marker-y" name="marker_y" type="number" min="0" max="100" step="0.01"></div>
+                            </div>
+                            <button id="clear-marker" class="btn btn-secondary btn-small" type="button">清除位置</button>
+                        </fieldset>
+                        <div class="actions"><button class="btn" type="submit">儲存教室</button><button id="new-room" class="btn btn-secondary" type="button">清空／新增</button></div>
+                    </form>
+                </div>
+                <div><h3>樓層與平面圖</h3>
+                    <div class="form-group"><label for="edit-floor">選擇要維護的樓層</label><select id="edit-floor"></select></div>
+                    <form id="floor-form">
+                        <input name="id" type="hidden">
+                        <div class="form-group"><label for="floor-name">樓層名稱</label><input id="floor-name" name="name" maxlength="80" required></div>
+                        <div class="form-group"><label for="floor-sort">排序</label><input id="floor-sort" name="sort_order" type="number" min="-1000" max="1000" value="0" required></div>
+                        <div class="form-group"><label for="floor-url">平面圖圖片路徑</label><input id="floor-url" name="plan_url" maxlength="2000" placeholder="/space/assets/… 或 https://…"></div>
+                        <div class="form-group"><label for="floor-source">平面圖來源／授權</label><textarea id="floor-source" name="source" maxlength="2000" rows="2"></textarea></div>
+                        <label class="demo-control hidden"><input name="is_demo" type="checkbox"> 測試用示意圖</label>
+                        <div class="actions"><button class="btn" type="submit">儲存樓層</button></div>
+                    </form>
+                    <hr><h3>照片與 360° 資源</h3>
+                    <p id="media-room-label" class="text-muted">先儲存或選擇一間教室進行編輯。</p>
+                    <div id="media-list"></div>
+                    <form id="media-form" class="hidden">
+                        <input name="id" type="hidden">
+                        <div class="form-group"><label for="media-kind">類型</label><select id="media-kind" name="kind"><option value="photo">照片</option><option value="panorama">360° 全景</option></select></div>
+                        <div class="form-group"><label for="media-url">圖片路徑</label><input id="media-url" name="url" maxlength="2000" required placeholder="/space/assets/… 或 https://…"></div>
+                        <p class="form-hint">全景請使用 2:1 等距柱狀投影圖片，建議寬度 4096 px 以下。外站需允許 CORS；不接受網頁或 iframe。</p>
+                        <div class="form-group"><label for="media-caption">圖片說明</label><input id="media-caption" name="caption" maxlength="500"></div>
+                        <div class="form-group"><label for="media-source">來源／授權</label><textarea id="media-source" name="source" maxlength="2000" rows="2"></textarea></div>
+                        <label class="demo-control hidden"><input name="is_demo" type="checkbox"> 示範素材</label>
+                        <div class="actions"><button class="btn" type="submit">儲存資源</button><button id="new-media" class="btn btn-secondary" type="button">清空／新增</button></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
     <script src="/common/common.js"></script>
-    <script>
-        renderNavbar();
-    </script>
+    <script src="/space/vendor/pannellum.js"></script>
+    <script src="/space/floor-map.js"></script>
+    <script src="/space/space.js"></script>
 </body>
 </html>

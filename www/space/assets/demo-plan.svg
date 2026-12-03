@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+<rect width="1000" height="560" fill="#e8f1f8"/>
+<g fill="#fff" stroke="#60849b" stroke-width="5"><rect x="60" y="100" width="360" height="240" rx="10"/><rect x="580" y="100" width="360" height="240" rx="10"/></g>
+<path d="M60 390H940" stroke="#b6cddb" stroke-width="60"/>
+<g text-anchor="middle" font-family="sans-serif" fill="#164766"><text x="500" y="55" font-size="28">DEMO FLOOR PLAN — NOT A REAL BUILDING</text><text x="240" y="290" font-size="24">DEMO AREA A</text><text x="760" y="290" font-size="24">DEMO AREA B</text><text x="500" y="492" font-size="24">示意平面圖 · 非真實管院配置</text><text x="500" y="530" font-size="18">位置僅供操作展示，請勿用於實際導引</text></g>
+</svg>

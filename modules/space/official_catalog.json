@@ -1,0 +1,1908 @@
+{
+  "source": "https://cm.ncnu.edu.tw/p/406-1066-39100,r1554.php?Lang=zh-tw",
+  "updated": "2026-11-24",
+  "floors": [
+    {
+      "name": "B1",
+      "plan_url": "https://cm.ncnu.edu.tw/var/file/66/1066/img/10/542966494.png",
+      "sha256": "6d89eff8dafaf289e100e922727c6e76e068d87975b4f5c86209a73f6eb3b4bd",
+      "size": [
+        7680,
+        4320
+      ]
+    },
+    {
+      "name": "1F",
+      "plan_url": "https://cm.ncnu.edu.tw/var/file/66/1066/img/10/726046947.png",
+      "sha256": "efdd81997bb0f25cfe6d0ac72e15d3f5acc3cfe80a771fce74884fd9d8604980",
+      "size": [
+        7680,
+        4320
+      ]
+    },
+    {
+      "name": "2F",
+      "plan_url": "https://cm.ncnu.edu.tw/var/file/66/1066/img/10/777272264.png",
+      "sha256": "ddbce251da36d90a39b2c0fccfbe418355da0ae4a1566d630f9fb8f73ebcea20",
+      "size": [
+        7680,
+        4320
+      ]
+    },
+    {
+      "name": "3F",
+      "plan_url": "https://cm.ncnu.edu.tw/var/file/66/1066/img/10/510566206.png",
+      "sha256": "e2d6ae5be1454f92f062f12a9aa1fcb305fc05a1b9bc43a1b88b6d566acb4622",
+      "size": [
+        7680,
+        4320
+      ]
+    },
+    {
+      "name": "4F",
+      "plan_url": "https://cm.ncnu.edu.tw/var/file/66/1066/img/10/701063044.png",
+      "sha256": "bf8b22a6e66e6c58f11c1278a16976d9b77c610b81edc182427edfa8c11325fa",
+      "size": [
+        7680,
+        4320
+      ]
+    },
+    {
+      "name": "5F",
+      "plan_url": "https://cm.ncnu.edu.tw/var/file/66/1066/img/10/347424809.png",
+      "sha256": "2e716f093e49696c1c1cad3a06e8064c885059833845634092135eacdacf8eba",
+      "size": [
+        7680,
+        4320
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "code": "B03",
+      "name": "資安與食安實驗室",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 56.6259,
+      "marker_y": 53.2581,
+      "capacity": null
+    },
+    {
+      "code": "B04",
+      "name": "3D攝影棚教室",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 53.5714,
+      "marker_y": 53.467,
+      "capacity": null
+    },
+    {
+      "code": "B05",
+      "name": "3D列印教室",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 50.282,
+      "marker_y": 53.2581,
+      "capacity": null
+    },
+    {
+      "code": "B07",
+      "name": "管理學院列管教室",
+      "space_type": "其他",
+      "floor": "B1",
+      "marker_x": 50.282,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "B08",
+      "name": "管理學院列管教室",
+      "space_type": "其他",
+      "floor": "B1",
+      "marker_x": 53.5714,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "B09",
+      "name": "管理學院列管教室",
+      "space_type": "其他",
+      "floor": "B1",
+      "marker_x": 56.6259,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "B11",
+      "name": "袁頌西講堂",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 65.672,
+      "marker_y": 42.1888,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-31715,r1366.php?Lang=zh-tw",
+          "title": "B11袁頌西/100人",
+          "capacity": 100,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/711/m/mczh-tw1920x1080_large11247_47150506266.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/711/m/mczh-tw1920x1080_large11248_882701006266.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/711/m/mczh-tw1920x1080_large9278_924766158508.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/711/m/mczh-tw1920x1080_large9292_329029897559.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/711/m/mczh-tw1920x1080_large9293_971984397560.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/711/m/mczh-tw1920x1080_large9294_302826597560.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/530-109-21",
+          "title": "管 B11/一般教室/100人",
+          "capacity": 100,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/B11.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院B1樓",
+          "usage": "需先向"
+        }
+      ],
+      "capacity": 100,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "B12",
+      "name": "餐旅服務技能教室",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 65.672,
+      "marker_y": 53.2581,
+      "capacity": null
+    },
+    {
+      "code": "B13",
+      "name": "前瞻網路與系統管理實驗室、物聯網安全與食安研究室",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 65.672,
+      "marker_y": 65.1629,
+      "capacity": null
+    },
+    {
+      "code": "B15",
+      "name": "未來教室",
+      "space_type": "教學",
+      "floor": "B1",
+      "marker_x": 65.672,
+      "marker_y": 77.2765,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-31716,r1366.php?Lang=zh-tw",
+          "title": "B15未來教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/779/m/mczh-tw700x700_large9279_468934861973.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/779/m/mczh-tw700x700_large9285_616011496670.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/779/m/mczh-tw700x700_large9286_876066596670.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/779/m/mczh-tw700x700_large9287_188167196670.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/777-b15-30",
+          "title": "管 B15/未來教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/B15-3.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院地下1樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "B24",
+      "name": "經營管理組列管教室",
+      "space_type": "其他",
+      "floor": "B1",
+      "marker_x": 57.3308,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "B25",
+      "name": "資管系伺服器機房",
+      "space_type": "其他",
+      "floor": "B1",
+      "marker_x": 52.8665,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "B28",
+      "name": "經營管理組列管教室",
+      "space_type": "其他",
+      "floor": "B1",
+      "marker_x": 49.812,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "103",
+      "name": "系統思考與創新實驗室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 55.9211,
+      "marker_y": 53.2581,
+      "capacity": null
+    },
+    {
+      "code": "104",
+      "name": "資料分析實驗室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 50.9868,
+      "marker_y": 53.2581,
+      "capacity": null
+    },
+    {
+      "code": "106",
+      "name": "人工智慧與物聯網實驗室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 50.9868,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "107",
+      "name": "智慧型資訊系統與管理實驗室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 55.9211,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "109",
+      "name": "多功能會議室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 34.0434,
+      "capacity": null
+    },
+    {
+      "code": "110-1",
+      "name": "育成中心培育室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 39.056,
+      "capacity": null
+    },
+    {
+      "code": "110-2",
+      "name": "創業育成中心辦公室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 43.0242,
+      "capacity": null
+    },
+    {
+      "code": "111",
+      "name": "育成中心培育室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 45.9482,
+      "capacity": null
+    },
+    {
+      "code": "112",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 53.2581,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-31717,r1366.php?Lang=zh-tw",
+          "title": "管112教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/324/m/mczh-tw700x700_large9280_705941062113.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/324/m/mczh-tw700x700_large9288_976611596779.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/324/m/mczh-tw700x700_large9289_610427996779.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/324/m/mczh-tw700x700_large9290_180242596779.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/531-109-22",
+          "title": "管112/一般教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管1120.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院1樓",
+          "usage": "需先向"
+        }
+      ],
+      "capacity": 50,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "113",
+      "name": "一般教室（觀餐系）",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 60.9858,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/797-113-050",
+          "title": "管113/一般教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管113-2.jpg"
+          ],
+          "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院1樓",
+          "usage": "需先向觀餐系借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 50,
+      "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "115",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 69.1312,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-31722,r1366.php?Lang=zh-tw",
+          "title": "管115教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/924/m/mczh-tw700x700_large9281_186602496195.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/924/m/mczh-tw700x700_large9282_766450796196.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/924/m/mczh-tw700x700_large9283_518807596196.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/924/m/mczh-tw700x700_large9284_586734196196.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/532-109-23",
+          "title": "管115/一般教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管1151.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院1樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 50,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "116",
+      "name": "育成中心培育室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 76.8588,
+      "capacity": null
+    },
+    {
+      "code": "117",
+      "name": "育成中心培育室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 65.672,
+      "marker_y": 83.1245,
+      "capacity": null
+    },
+    {
+      "code": "125-1",
+      "name": "教院學士班辦公室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 58.7406,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "125-2",
+      "name": "教院學士班教室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 54.2763,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "126-1・126-2",
+      "name": "水沙連學院長辦公室・會議室",
+      "space_type": "辦公",
+      "floor": "1F",
+      "marker_x": 49.812,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "127",
+      "name": "水沙連學院多功能教室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 45.3477,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "135",
+      "name": "電子化企業實驗室、計算機系統實驗室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 21.969,
+      "marker_y": 89.8079,
+      "capacity": null
+    },
+    {
+      "code": "136",
+      "name": "資訊科技與組織經濟實驗室、電子商務與科技行銷實驗室",
+      "space_type": "教學",
+      "floor": "1F",
+      "marker_x": 26.4333,
+      "marker_y": 89.8079,
+      "capacity": null
+    },
+    {
+      "code": "203",
+      "name": "一般教室（資管系）",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 55.9211,
+      "marker_y": 53.2581,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/798-203-40",
+          "title": "管203/一般教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/203-3.jpg"
+          ],
+          "equipment": "白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院2樓",
+          "usage": "需先向資管系借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "204",
+      "name": "一般教室（資管系）",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 50.9868,
+      "marker_y": 53.2581,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/799-204-40",
+          "title": "管204/一般教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/204-2.jpg"
+          ],
+          "equipment": "白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院2樓",
+          "usage": "需先向資管系借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "206",
+      "name": "一般教室（國企系）",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 50.9868,
+      "marker_y": 42.8154,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/339-109-7",
+          "title": "管206/一般教室/40人",
+          "capacity": 40,
+          "photos": [],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院2樓",
+          "usage": "需先向國企系辦借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "207",
+      "name": "一般教室（國企系）",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 55.9211,
+      "marker_y": 42.8154,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/343-109-11",
+          "title": "管207/一般教室/40人",
+          "capacity": 40,
+          "photos": [],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院2樓",
+          "usage": "需先向國企系辦借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "210",
+      "name": "一般教室（經濟系）",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 65.672,
+      "marker_y": 41.7711,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/800-210-40",
+          "title": "管210/一般教室/40人",
+          "capacity": 40,
+          "photos": [],
+          "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院2樓",
+          "usage": "需先向經濟系借鑰匙，多為上課使用的教室。（上課使用優先）",
+          "unavailable_photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/210-2.jpg"
+          ]
+        }
+      ],
+      "capacity": 40,
+      "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "211",
+      "name": "外包清潔人員休息室",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 65.672,
+      "marker_y": 45.9482,
+      "capacity": null
+    },
+    {
+      "code": "212",
+      "name": "一般教室（財金系）",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 65.672,
+      "marker_y": 53.2581,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/778-212-40",
+          "title": "管212/一般教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/212-2.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線麥克風、數位講桌",
+          "location": "管理學院2樓",
+          "usage": "需先向"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "投影機、投影螢幕、無線麥克風、數位講桌"
+    },
+    {
+      "code": "213",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 65.672,
+      "marker_y": 60.9858,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-31723,r1366.php?Lang=zh-tw",
+          "title": "管213教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/93/m/mczh-tw700x700_large9295_372750997698.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/93/m/mczh-tw700x700_large9296_477438697698.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/93/m/mczh-tw700x700_large9297_701561597698.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/93/m/mczh-tw700x700_large9298_269705797698.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/340-109-8",
+          "title": "管213/個案教室/50人",
+          "capacity": 50,
+          "photos": [],
+          "equipment": "投影機、布幕、無線麥克風1支、擴大機",
+          "location": "管理學院2樓",
+          "usage": "需先向管理學院辦公室借鑰匙"
+        }
+      ],
+      "capacity": 50,
+      "equipment": "投影機、布幕、無線麥克風1支、擴大機"
+    },
+    {
+      "code": "215",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 65.672,
+      "marker_y": 76.0234,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32059,r1366.php?Lang=zh-tw",
+          "title": "管215教室/100人",
+          "capacity": 100,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9398_609797856720.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9399_879123556721.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9400_13303656721.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9401_612451956721.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9402_600302656721.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9403_288500556721.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/168/m/mczh-tw700x700_large9404_326750656721.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/346-109-14",
+          "title": "管215/個案階梯教室/100人",
+          "capacity": 100,
+          "photos": [],
+          "equipment": "投影機、布幕2個、資訊講桌、無線麥克風2支",
+          "location": "管理學院2樓",
+          "usage": "需先向管理學院辦公室借鑰匙"
+        }
+      ],
+      "capacity": 100,
+      "equipment": "投影機、布幕2個、資訊講桌、無線麥克風2支"
+    },
+    {
+      "code": "217",
+      "name": "研討室（財金系）",
+      "space_type": "研究",
+      "floor": "2F",
+      "marker_x": 65.672,
+      "marker_y": 83.1245,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/780-217-20",
+          "title": "管217/財金系研討室/20人",
+          "capacity": 20,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/217-3.jpg"
+          ],
+          "equipment": "投影機、移動是白板",
+          "location": "管理學院2樓",
+          "usage": "需先向財金系辦公室借鑰匙，多為討論使用的空間。"
+        }
+      ],
+      "capacity": 20,
+      "equipment": "投影機、移動是白板"
+    },
+    {
+      "code": "225",
+      "name": "觀餐系系學會",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 59.6805,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "226",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 55.2162,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32060,r1366.php?Lang=zh-tw",
+          "title": "管226教室/80人",
+          "capacity": 80,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/241/m/mczh-tw700x700_large9405_738193656931.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/241/m/mczh-tw700x700_large9406_921381156931.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/241/m/mczh-tw700x700_large9407_530459056931.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/241/m/mczh-tw700x700_large9408_991230456931.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/341-109-9",
+          "title": "管226/個案階梯教室/80人",
+          "capacity": 80,
+          "photos": [],
+          "equipment": "投影機、布幕、資訊講桌、無線麥克風1支、冷氣",
+          "location": "管理學院2樓",
+          "usage": "需先向管理學院辦公室借鑰匙"
+        }
+      ],
+      "capacity": 80,
+      "equipment": "投影機、布幕、資訊講桌、無線麥克風1支、冷氣"
+    },
+    {
+      "code": "228",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 48.7547,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32061,r1366.php?Lang=zh-tw",
+          "title": "管228教室/80人",
+          "capacity": 80,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/806/m/mczh-tw700x700_large9409_960589058189.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/806/m/mczh-tw700x700_large9410_633705558189.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/806/m/mczh-tw700x700_large9411_613317258189.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/806/m/mczh-tw700x700_large9412_417170758189.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/342-109-10",
+          "title": "管228/個案階梯教室/80人",
+          "capacity": 80,
+          "photos": [],
+          "equipment": "投影機、布幕、資訊講桌、無線麥克風1支、冷氣、擴大機",
+          "location": "管理學院2樓",
+          "usage": "需先向管理學院辦公室借鑰匙"
+        }
+      ],
+      "capacity": 80,
+      "equipment": "投影機、布幕、資訊講桌、無線麥克風1支、冷氣、擴大機"
+    },
+    {
+      "code": "229",
+      "name": "管理學院資訊行政辦公室",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 44.4079,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "237",
+      "name": "開放創新實驗室",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 26.4333,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "239",
+      "name": "研究生研究室（觀餐系）",
+      "space_type": "研究",
+      "floor": "2F",
+      "marker_x": 21.969,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "241",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "2F",
+      "marker_x": 15.2726,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32062,r1366.php?Lang=zh-tw",
+          "title": "管241教室/100人",
+          "capacity": 100,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/802/m/mczh-tw700x700_large9413_1822660694.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/802/m/mczh-tw700x700_large9414_24635060694.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/802/m/mczh-tw700x700_large9415_177105660694.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/344-109-12",
+          "title": "管241/個案階梯教室/100人",
+          "capacity": 100,
+          "photos": [],
+          "equipment": "投影機、布幕、資訊講桌、無線麥克風1支、冷氣",
+          "location": "管理學院2樓",
+          "usage": "需先向管理學院辦公室借鑰匙"
+        }
+      ],
+      "capacity": 100,
+      "equipment": "投影機、布幕、資訊講桌、無線麥克風1支、冷氣"
+    },
+    {
+      "code": "249",
+      "name": "研究生研究室（新興產業博士學程）",
+      "space_type": "研究",
+      "floor": "2F",
+      "marker_x": 6.344,
+      "marker_y": 83.1245,
+      "capacity": null
+    },
+    {
+      "code": "251",
+      "name": "研究生研究室（新興產業碩士學程）",
+      "space_type": "研究",
+      "floor": "2F",
+      "marker_x": 7.0489,
+      "marker_y": 77.2765,
+      "capacity": null
+    },
+    {
+      "code": "253",
+      "name": "管院學士班系學會",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 7.0489,
+      "marker_y": 68.9223,
+      "capacity": null
+    },
+    {
+      "code": "255",
+      "name": "會議室",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 6.344,
+      "marker_y": 60.9858,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32204,r1366.php?Lang=zh-tw",
+          "title": "管255會議室/30人",
+          "capacity": 30,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/376/m/mczh-tw700x700_large9465_185289213333.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/805-255-30",
+          "title": "管255/會議室/30人",
+          "capacity": 30,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管255.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院2樓",
+          "usage": "逕洽管院祕書"
+        }
+      ],
+      "capacity": 30,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "260",
+      "name": "會議室",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 6.344,
+      "marker_y": 36.7586,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32063,r1366.php?Lang=zh-tw",
+          "title": "管260教室/120人",
+          "capacity": 120,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/634/m/mczh-tw700x700_large9416_760983960844.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/634/m/mczh-tw700x700_large9417_320867960844.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/634/m/mczh-tw700x700_large9418_599045560844.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/634/m/mczh-tw700x700_large9419_51987160845.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/634/m/mczh-tw700x700_large9420_638006560845.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/533-109-24",
+          "title": "管260/會議廳/120人",
+          "capacity": 120,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管2604.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院2樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 120,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "266",
+      "name": "活動器材室",
+      "space_type": "其他",
+      "floor": "2F",
+      "marker_x": 12.8055,
+      "marker_y": 31.1195,
+      "capacity": null
+    },
+    {
+      "code": "268",
+      "name": "會議室",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 20.6767,
+      "marker_y": 38.4294,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32064,r1366.php?Lang=zh-tw",
+          "title": "管268教室/270人",
+          "capacity": 270,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/965/m/mczh-tw700x700_large9421_91193961010.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/965/m/mczh-tw700x700_large9422_269912661011.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/965/m/mczh-tw700x700_large9423_932644161011.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/965/m/mczh-tw700x700_large9424_230805861011.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/965/m/mczh-tw700x700_large9425_155008161011.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/965/m/mczh-tw700x700_large9426_847140061011.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/534-109-25",
+          "title": "管268/會議廳/270人",
+          "capacity": 270,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管2684.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院2樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 270,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "269",
+      "name": "音控室",
+      "space_type": "辦公",
+      "floor": "2F",
+      "marker_x": 12.8055,
+      "marker_y": 39.056,
+      "capacity": null
+    },
+    {
+      "code": "270",
+      "name": "活動器材室",
+      "space_type": "其他",
+      "floor": "2F",
+      "marker_x": 12.8055,
+      "marker_y": 44.2774,
+      "capacity": null
+    },
+    {
+      "code": "303",
+      "name": "研究生研究室（經濟系）",
+      "space_type": "研究",
+      "floor": "3F",
+      "marker_x": 56.6259,
+      "marker_y": 53.467,
+      "capacity": null
+    },
+    {
+      "code": "304",
+      "name": "知識管理研究中心",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 53.5714,
+      "marker_y": 53.467,
+      "capacity": null
+    },
+    {
+      "code": "305",
+      "name": "全英語碩士學程研討室",
+      "space_type": "研究",
+      "floor": "3F",
+      "marker_x": 50.282,
+      "marker_y": 53.467,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/782-305-30",
+          "title": "管305/一般教室/30人",
+          "capacity": 30,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/305-3.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院3樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）",
+          "use_conflict": true
+        }
+      ],
+      "capacity": null
+    },
+    {
+      "code": "307",
+      "name": "休閒與遊憩療癒研究中心",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 50.282,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "308",
+      "name": "地方產業創生中心",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 53.5714,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "309",
+      "name": "區域發展重點產業碩士專班辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 56.6259,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "312",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 41.7711,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32066,r1366.php?Lang=zh-tw",
+          "title": "管312教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/800/m/mczh-tw700x700_large9432_880830761811.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/800/m/mczh-tw700x700_large9433_395847661811.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/800/m/mczh-tw700x700_large9434_377554161811.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/800/m/mczh-tw700x700_large9435_779694661812.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/800/m/mczh-tw700x700_large9436_837484261812.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/801-312-40",
+          "title": "管312/一般教室/40人",
+          "capacity": 40,
+          "photos": [],
+          "equipment": "白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院3樓",
+          "usage": "需先向管院借鑰匙，多為上課使用的教室。（上課使用優先）",
+          "unavailable_photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/312-2.jpg"
+          ]
+        }
+      ],
+      "capacity": 40,
+      "equipment": "白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "313",
+      "name": "國科會包容科技計畫執行辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 47.2013,
+      "capacity": null
+    },
+    {
+      "code": "314",
+      "name": "永續旅遊研究發展中心籌備辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 53.467,
+      "capacity": null
+    },
+    {
+      "code": "315",
+      "name": "經濟系主任辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 60.9858,
+      "capacity": null
+    },
+    {
+      "code": "316",
+      "name": "會議室（經濟系）",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 56.8087,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/783-316-10",
+          "title": "管316/經濟系會議室/10人",
+          "capacity": 10,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/316-2.jpg"
+          ],
+          "equipment": "白板、冷氣與電扇、無線網路",
+          "location": "管理學院3樓",
+          "usage": "需先向經濟系借鑰匙，多為討論的空間。"
+        }
+      ],
+      "capacity": 10,
+      "equipment": "白板、冷氣與電扇、無線網路"
+    },
+    {
+      "code": "318",
+      "name": "經濟系系辦",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 71.4286,
+      "capacity": null
+    },
+    {
+      "code": "319",
+      "name": "經濟系教師休息室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 77.2765,
+      "capacity": null
+    },
+    {
+      "code": "320",
+      "name": "研討室（經濟系）",
+      "space_type": "研究",
+      "floor": "3F",
+      "marker_x": 65.672,
+      "marker_y": 83.1245,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/784-320-15",
+          "title": "管320/經濟系研討室/15人",
+          "capacity": 15,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/320-2.jpg"
+          ],
+          "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕",
+          "location": "管理學院3樓",
+          "usage": "需先向經濟系借鑰匙，多為討論的空間。"
+        }
+      ],
+      "capacity": 15,
+      "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕"
+    },
+    {
+      "code": "328",
+      "name": "一般教室（觀餐系）",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 58.7406,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/785-328-20",
+          "title": "管328/觀餐系研討室/20人",
+          "capacity": 20,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/328-2.jpg"
+          ],
+          "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院3樓",
+          "usage": "需先向觀餐系借鑰匙，多為上課使用的教室。（上課使用優先）",
+          "use_conflict": true
+        }
+      ],
+      "capacity": null
+    },
+    {
+      "code": "329",
+      "name": "一般教室（經濟系）",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 54.2763,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/786-329-60",
+          "title": "管329/一般教室/60人",
+          "capacity": 60,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/329-2.jpg"
+          ],
+          "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院3樓",
+          "usage": "需先向經濟系借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 60,
+      "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "331",
+      "name": "一般教室（觀餐系）",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 49.812,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/787-331-100",
+          "title": "管331/一般教室/100人",
+          "capacity": 100,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/331-3.jpg"
+          ],
+          "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院3樓",
+          "usage": "需先向觀餐系借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 100,
+      "equipment": "黑板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "332",
+      "name": "一般教室（觀餐系）",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 45.3477,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "338",
+      "name": "觀餐系系辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 26.4333,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "339",
+      "name": "觀餐系會議室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 21.969,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "341",
+      "name": "觀餐系會議室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 17.5047,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "342",
+      "name": "咖啡飲調專業教室",
+      "space_type": "教學",
+      "floor": "3F",
+      "marker_x": 12.9229,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "350",
+      "name": "國企系研討及授課教室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 6.344,
+      "marker_y": 83.1245,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/345-109-13",
+          "title": "管350/國企系研討室/20人",
+          "capacity": 20,
+          "photos": [],
+          "equipment": "投影機、投影螢幕、無線網路、有線網路、玻璃白板、冷氣與電扇",
+          "location": "管理學院3樓，用於企專討論"
+        }
+      ],
+      "capacity": 20,
+      "equipment": "投影機、投影螢幕、無線網路、有線網路、玻璃白板、冷氣與電扇"
+    },
+    {
+      "code": "351",
+      "name": "AACSB國際認證辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 6.344,
+      "marker_y": 77.2765,
+      "capacity": null
+    },
+    {
+      "code": "352",
+      "name": "默契咖啡（教授休息室）",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 6.344,
+      "marker_y": 71.0109,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32205,r1366.php?Lang=zh-tw",
+          "title": "默契咖啡/42人",
+          "capacity": 42,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/118/m/mczh-tw700x700_large9466_813178113484.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/804-352-42",
+          "title": "管352/默契咖啡/42人",
+          "capacity": 42,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/默契咖啡-2.jpg"
+          ],
+          "equipment": "咖啡機、冰箱、沙發",
+          "location": "管理學院3樓",
+          "usage": "逕洽管院祕書"
+        }
+      ],
+      "capacity": 42,
+      "equipment": "咖啡機、冰箱、沙發"
+    },
+    {
+      "code": "354",
+      "name": "管院聯合行政辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 6.344,
+      "marker_y": 60.9858,
+      "capacity": null
+    },
+    {
+      "code": "358",
+      "name": "院長室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 4.8167,
+      "marker_y": 29.0309,
+      "capacity": null
+    },
+    {
+      "code": "359",
+      "name": "院會議室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 7.8712,
+      "marker_y": 29.0309,
+      "capacity": null
+    },
+    {
+      "code": "360・361",
+      "name": "管院辦公室",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 6.344,
+      "marker_y": 36.7586,
+      "capacity": null
+    },
+    {
+      "code": "371",
+      "name": "會議廳",
+      "space_type": "辦公",
+      "floor": "3F",
+      "marker_x": 20.6767,
+      "marker_y": 38.4294,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32067,r1366.php?Lang=zh-tw",
+          "title": "管371教室/250人",
+          "capacity": 250,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/347/m/mczh-tw700x700_large9437_607455562255.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/347/m/mczh-tw700x700_large9438_755342862255.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/347/m/mczh-tw700x700_large9439_429627662255.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/347/m/mczh-tw700x700_large9440_369410662255.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/347/m/mczh-tw700x700_large9441_498965762255.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/347/m/mczh-tw700x700_large9442_876238062255.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/535-109-26",
+          "title": "管371/會議廳/250人",
+          "capacity": 250,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管3712.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院3樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 250,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "404",
+      "name": "研究生研究室（國企系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 50.282,
+      "marker_y": 42.8154,
+      "capacity": null
+    },
+    {
+      "code": "405",
+      "name": "研究生研究室（國企系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 53.5714,
+      "marker_y": 42.8154,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/351-109-19",
+          "title": "管405/國企系碩士生研究室(1)",
+          "capacity": null,
+          "photos": [],
+          "equipment": "鐵櫃*2、冰箱*1、白板*1、螢幕*2、主機*2、印表機*1、椅子*24、桌子*2、桌板*22、活動櫃*22、電腦桌*2、電風扇*1、IP分享器*1、電話*1、OA*1",
+          "location": "管理學院4樓，國企系碩士生專用"
+        }
+      ],
+      "capacity": null,
+      "equipment": "鐵櫃*2、冰箱*1、白板*1、螢幕*2、主機*2、印表機*1、椅子*24、桌子*2、桌板*22、活動櫃*22、電腦桌*2、電風扇*1、IP分享器*1、電話*1、OA*1"
+    },
+    {
+      "code": "406",
+      "name": "研究生研究室（國企系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 56.6259,
+      "marker_y": 42.8154,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/350-109-18",
+          "title": "管406/國企系碩士生研究室(2)",
+          "capacity": null,
+          "photos": [],
+          "equipment": "鐵櫃*1、冰箱*1、白板*2、螢幕*2、主機*2、印表機*2、椅子*26、桌子*16、桌板*8、活動櫃*8、電腦桌*2、電風扇*1、IP分享器*3、電話*1、OA*1、防潮箱*1、塑膠架*1",
+          "location": "管理學院4樓，國企系碩士生專用"
+        }
+      ],
+      "capacity": null,
+      "equipment": "鐵櫃*1、冰箱*1、白板*2、螢幕*2、主機*2、印表機*2、椅子*26、桌子*16、桌板*8、活動櫃*8、電腦桌*2、電風扇*1、IP分享器*3、電話*1、OA*1、防潮箱*1、塑膠架*1"
+    },
+    {
+      "code": "409-1・409-2",
+      "name": "教師研究室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 39.056,
+      "capacity": null
+    },
+    {
+      "code": "410-1・410-2",
+      "name": "教師研究室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 44.2774,
+      "capacity": null
+    },
+    {
+      "code": "411-1・411-2",
+      "name": "教師研究室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 49.7076,
+      "capacity": null
+    },
+    {
+      "code": "412-1・412-2",
+      "name": "教師研究室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 55.1378,
+      "capacity": null
+    },
+    {
+      "code": "413-1・413-2",
+      "name": "教師研究室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 60.5681,
+      "capacity": null
+    },
+    {
+      "code": "414-1・414-2",
+      "name": "教師研究室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 65.9983,
+      "capacity": null
+    },
+    {
+      "code": "417",
+      "name": "研究生研究室（財金系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 71.4286,
+      "capacity": null
+    },
+    {
+      "code": "418",
+      "name": "研究生研究室（財金系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 76.4411,
+      "capacity": null
+    },
+    {
+      "code": "419",
+      "name": "研究生研究室（經濟系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 65.672,
+      "marker_y": 83.1245,
+      "capacity": null
+    },
+    {
+      "code": "427",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "4F",
+      "marker_x": 58.7406,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32068,r1366.php?Lang=zh-tw",
+          "title": "管427教室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/471/m/mczh-tw700x700_large9443_570950462363.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/471/m/mczh-tw700x700_large9444_792584862364.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/471/m/mczh-tw700x700_large9445_922714962364.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/471/m/mczh-tw700x700_large9446_676634062364.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/536-109-27",
+          "title": "管427/會議室/40人",
+          "capacity": 40,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管4272.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院4樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 40,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "428",
+      "name": "國企系系學會",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 54.2763,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/349-109-17",
+          "title": "管428/國企系學會辦公室/會辦",
+          "capacity": null,
+          "photos": [],
+          "location": "管理學院4樓，國企系系學會專用"
+        }
+      ],
+      "capacity": null
+    },
+    {
+      "code": "429",
+      "name": "國企系主任辦公室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 54.2763,
+      "marker_y": 86.8839,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/347-109-15",
+          "title": "管429/國企系主任辦公室",
+          "capacity": null,
+          "photos": [],
+          "location": "管理學院4樓，國企系辦裏面"
+        }
+      ],
+      "capacity": null
+    },
+    {
+      "code": "431",
+      "name": "國企系系辦",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 48.6372,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/348-109-16",
+          "title": "管431/國企系辦公室/系辦",
+          "capacity": null,
+          "photos": [],
+          "location": "管理學院4樓，電梯出來右轉第2間"
+        }
+      ],
+      "capacity": null
+    },
+    {
+      "code": "432",
+      "name": "研討室（國企系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 44.1729,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/337-109-6",
+          "title": "管432/國企系會議室/20人",
+          "capacity": 20,
+          "photos": [],
+          "equipment": "投影機、投影螢幕、無線網路、有線網路、玻璃白板、冷氣與電扇",
+          "location": "管理學院4樓，電梯出來右轉第1間"
+        }
+      ],
+      "capacity": 20,
+      "equipment": "投影機、投影螢幕、無線網路、有線網路、玻璃白板、冷氣與電扇"
+    },
+    {
+      "code": "438",
+      "name": "資管系系學會",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 27.7256,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "439",
+      "name": "資管系系辦",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 23.0263,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "441",
+      "name": "研討室（資管系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 17.5047,
+      "marker_y": 86.8839,
+      "capacity": null
+    },
+    {
+      "code": "442",
+      "name": "資管系主任辦公室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 17.5047,
+      "marker_y": 92.7318,
+      "capacity": null
+    },
+    {
+      "code": "443",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "4F",
+      "marker_x": 12.9229,
+      "marker_y": 92.7318,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32069,r1366.php?Lang=zh-tw",
+          "title": "管443教室/50人",
+          "capacity": 50,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/850/m/mczh-tw700x700_large9447_238593762621.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/850/m/mczh-tw700x700_large9448_21735762621.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/850/m/mczh-tw700x700_large9449_255406762621.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/850/m/mczh-tw700x700_large9450_617665862621.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/850/m/mczh-tw700x700_large9451_658361762621.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/537-109-28",
+          "title": "管443/一般教室/50人",
+          "capacity": 50,
+          "photos": [],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院4樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）",
+          "unavailable_photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管4432.jpg"
+          ]
+        }
+      ],
+      "capacity": 50,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "451",
+      "name": "研討室（資管系）",
+      "space_type": "研究",
+      "floor": "4F",
+      "marker_x": 6.344,
+      "marker_y": 83.1245,
+      "supplemental": [
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/802-451-20",
+          "title": "管451/研討室/20人",
+          "capacity": 20,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/451-2.jpg"
+          ],
+          "equipment": "移動式白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌",
+          "location": "管理學院4樓",
+          "usage": "需先向資管系借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 20,
+      "equipment": "移動式白板、冷氣與電扇、無線網路、投影機、布幕、智慧講桌"
+    },
+    {
+      "code": "452",
+      "name": "會議室（財金系）",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 6.344,
+      "marker_y": 77.6942,
+      "capacity": null
+    },
+    {
+      "code": "453",
+      "name": "財金系系辦",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 6.344,
+      "marker_y": 72.264,
+      "capacity": null
+    },
+    {
+      "code": "455",
+      "name": "財金系系學會",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 8.2237,
+      "marker_y": 61.1947,
+      "capacity": null
+    },
+    {
+      "code": "456",
+      "name": "財金系主任辦公室",
+      "space_type": "辦公",
+      "floor": "4F",
+      "marker_x": 5.1692,
+      "marker_y": 61.1947,
+      "capacity": null
+    },
+    {
+      "code": "457",
+      "name": "一般教室",
+      "space_type": "教學",
+      "floor": "4F",
+      "marker_x": 6.344,
+      "marker_y": 53.467,
+      "supplemental": [
+        {
+          "url": "https://cm.ncnu.edu.tw/p/406-1066-32070,r1366.php?Lang=zh-tw",
+          "title": "管457教室/60人",
+          "capacity": 60,
+          "photos": [
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/362/m/mczh-tw700x700_large9452_705377262732.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/362/m/mczh-tw700x700_large9453_320808762732.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/362/m/mczh-tw700x700_large9454_426146962733.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/362/m/mczh-tw700x700_large9455_754542262733.jpg",
+            "https://cm.ncnu.edu.tw/var/file/66/1066/pictures/362/m/mczh-tw700x700_large9456_497220962733.jpg"
+          ]
+        },
+        {
+          "url": "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom/538-109-29",
+          "title": "管457/一般教室/60人",
+          "capacity": 60,
+          "photos": [
+            "https://www.ibs.ncnu.edu.tw/images/resource/rooms/管457.jpg"
+          ],
+          "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風",
+          "location": "管理學院4樓",
+          "usage": "需先向管院辦公室借鑰匙，多為上課使用的教室。（上課使用優先）"
+        }
+      ],
+      "capacity": 60,
+      "equipment": "投影機、投影螢幕、無線網路、白板、冷氣與電扇、有線麥克風"
+    },
+    {
+      "code": "461",
+      "name": "飲調專業教室",
+      "space_type": "教學",
+      "floor": "4F",
+      "marker_x": 6.344,
+      "marker_y": 36.7586,
+      "capacity": null
+    },
+    {
+      "code": "462",
+      "name": "烘焙與廚藝專業教室",
+      "space_type": "教學",
+      "floor": "4F",
+      "marker_x": 6.344,
+      "marker_y": 29.0309,
+      "capacity": null
+    },
+    {
+      "code": "5022",
+      "name": "碩博論文倉庫",
+      "space_type": "其他",
+      "floor": "5F",
+      "marker_x": 67.1992,
+      "marker_y": 83.1245,
+      "capacity": null
+    },
+    {
+      "code": "5032",
+      "name": "清掃工具倉庫",
+      "space_type": "其他",
+      "floor": "5F",
+      "marker_x": 63.2049,
+      "marker_y": 83.1245,
+      "capacity": null
+    },
+    {
+      "code": "5046",
+      "name": "祈禱室",
+      "space_type": "辦公",
+      "floor": "5F",
+      "marker_x": 48.6372,
+      "marker_y": 83.5422,
+      "capacity": null
+    },
+    {
+      "code": "5085",
+      "name": "管院碩博論文倉庫",
+      "space_type": "其他",
+      "floor": "5F",
+      "marker_x": 8.4586,
+      "marker_y": 83.1245,
+      "capacity": null
+    },
+    {
+      "code": "5086",
+      "name": "清掃工具倉庫",
+      "space_type": "其他",
+      "floor": "5F",
+      "marker_x": 4.5818,
+      "marker_y": 83.1245,
+      "capacity": null
+    }
+  ],
+  "supplemental_sources": [
+    "https://cm.ncnu.edu.tw/p/403-1066-1366-1.php?Lang=zh-tw",
+    "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom",
+    "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom?start=16",
+    "https://www.ibs.ncnu.edu.tw/index.php/resources/space-classroom?start=32"
+  ],
+  "group": {
+    "code": "5003～5119",
+    "name": "教師研究室",
+    "space_type": "辦公",
+    "floor": "5F",
+    "count": 75
+  }
+}
