@@ -380,18 +380,3 @@ def is_space_active(conn, space_id: int) -> bool:
     row = conn.execute("SELECT id FROM spaces WHERE id = %s", (space_id,)).fetchone()
     return row is not None
 
-
-def sync_space_keys(conn) -> None:
-    """自動為 Space 模組新增的啟用教室補建對應鑰匙（若尚未建立）。"""
-    spaces = list_active_spaces(conn)
-    for sp in spaces:
-        key_name = f"{sp['code']} 教室鑰匙"
-        conn.execute(
-            """
-            INSERT INTO booking_items (name, item_type, space_id, total_quantity)
-            VALUES (%s, 'key', %s, 1)
-            ON CONFLICT (name) DO NOTHING
-            """,
-            (key_name, sp["id"]),
-        )
-
