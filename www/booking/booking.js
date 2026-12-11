@@ -164,7 +164,9 @@ async function loadBaseData() {
     newItemSpaceSel.innerHTML = `<option value="">無</option>`;
 
     allSpaces.forEach((sp) => {
-        const label = `${sp.code} 教室（${sp.capacity}人）`;
+        const floorPrefix = sp.floor ? `[${sp.floor}] ` : "";
+        const displayName = sp.name && sp.name !== `${sp.code} 教室` ? `${sp.code} ${sp.name}` : `${sp.code} 教室`;
+        const label = `${floorPrefix}${displayName}（${sp.capacity}人）`;
         calSpaceSel.add(new Option(label, sp.id));
         formSpaceSel.add(new Option(label, sp.id));
         newItemSpaceSel.add(new Option(label, sp.id));
@@ -177,6 +179,7 @@ async function loadBaseData() {
         calSpaceSel.value = paramSpaceId;
         formSpaceSel.value = paramSpaceId;
     }
+    updateSpaceDetailLink();
 
     const teacherSel = document.getElementById("form-delegated-teacher");
     teacherSel.innerHTML = `<option value="">無（個人／社團申請）</option>`;
@@ -188,6 +191,19 @@ async function loadBaseData() {
     autoSelectSpaceKey();
 }
 
+function updateSpaceDetailLink() {
+    const linkEl = document.getElementById("btn-view-space-detail");
+    const spaceId = document.getElementById("calendar-space-select").value;
+    if (!linkEl) return;
+    if (spaceId) {
+        linkEl.href = `/space/#classroom-${encodeURIComponent(spaceId)}`;
+        const sp = allSpaces.find((s) => String(s.id) === String(spaceId));
+        linkEl.title = sp && sp.equipment ? `設備：${sp.equipment}` : "前往空間查詢檢視平面圖與 360° 全景";
+    } else {
+        linkEl.href = "/space/";
+    }
+}
+
 // ----------------------------------------------------------
 // 日 / 週雙視圖與左側迷你月曆（08:00–22:00 半小時制）
 // ----------------------------------------------------------
@@ -195,6 +211,7 @@ function setupCalendarControls() {
     document.getElementById("calendar-space-select").addEventListener("change", () => {
         const formSpaceSel = document.getElementById("form-space-id");
         formSpaceSel.value = document.getElementById("calendar-space-select").value;
+        updateSpaceDetailLink();
         autoSelectSpaceKey();
         refreshCalendar();
     });
