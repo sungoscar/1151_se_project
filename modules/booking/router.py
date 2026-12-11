@@ -20,6 +20,7 @@ from modules.booking.service import (
     fetch_bookings_with_items,
     get_item_availability,
     get_week_bounds,
+    is_department_space,
     is_space_active,
     list_active_spaces,
     parse_date,
@@ -94,6 +95,7 @@ def get_weekly_schedule(
         ).fetchone()
         if not space:
             raise HTTPException(status_code=404, detail="找不到指定的教室")
+        space["is_department_managed"] = is_department_space(space["code"])
 
         bookings = fetch_bookings_with_items(
             conn,
@@ -215,6 +217,11 @@ def create_booking_request(
             space = conn.execute("SELECT id, code FROM spaces WHERE id = %s", (space_id,)).fetchone()
             if not space:
                 raise HTTPException(status_code=404, detail="找不到指定的教室")
+            if not is_department_space(space["code"]):
+                raise HTTPException(
+                    status_code=403,
+                    detail=f"「{space['code']}」非資管系管轄教室，僅供查看使用狀況；如需借用請向管院院辦或所屬系辦申請",
+                )
             if not is_space_active(conn, space_id):
                 raise HTTPException(status_code=400, detail="該教室目前已停用，無法申請借用")
 

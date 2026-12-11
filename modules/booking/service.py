@@ -17,6 +17,12 @@ VALID_REQUEST_TYPES = {"space_and_items", "items_only"}
 VALID_PURPOSE_TYPES = {"meeting", "lecture", "seminar", "item_only", "other"}
 OCCUPYING_STATUSES = ("approved", "checked_out")
 USER_ACTIVE_STATUSES = ("pending", "approved", "checked_out")
+DEPARTMENT_SPACE_CODES = {"203", "204", "441", "443"}
+
+
+def is_department_space(code: str | None) -> bool:
+    """檢查是否為資管系管轄、開放於本系統申請借用的教室。"""
+    return (code or "").strip() in DEPARTMENT_SPACE_CODES
 
 
 def now_taipei() -> datetime:
@@ -328,12 +334,12 @@ def has_table(conn, table_name: str) -> bool:
 
 
 def list_active_spaces(conn) -> list[dict]:
-    """查詢所有可借用的啟用教室；若已整合 Space 模組則同步樓層、設備並排除停用/示範教室。"""
+    """查詢所有可檢視的啟用教室（含非本系教室），並標記是否為資管系管轄可借用教室。"""
     if has_table(conn, "space_details"):
         has_floors = has_table(conn, "space_floors")
         floor_join = "LEFT JOIN space_floors f ON f.id = d.floor_id" if has_floors else ""
         floor_col = "COALESCE(f.name, '') AS floor" if has_floors else "'' AS floor"
-        return conn.execute(
+        rows = conn.execute(
             f"""
             SELECT s.id,
                    s.code,
@@ -350,15 +356,19 @@ def list_active_spaces(conn) -> list[dict]:
             ORDER BY s.code, s.id
             """
         ).fetchall()
+    else:
+        rows = conn.execute(
+            """
+            SELECT id, code, name, capacity,
+                   '' AS floor, '' AS equipment, '' AS space_type
+            FROM spaces
+            ORDER BY code, id
+            """
+        ).fetchall()
 
-    return conn.execute(
-        """
-        SELECT id, code, name, capacity,
-               '' AS floor, '' AS equipment, '' AS space_type
-        FROM spaces
-        ORDER BY code, id
-        """
-    ).fetchall()
+    for r in rows:
+        r["is_department_managed"] = is_department_space(r["code"])
+    return rows
 
 
 def is_space_active(conn, space_id: int) -> bool:
