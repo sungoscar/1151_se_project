@@ -1,25 +1,780 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>排課｜管院空間管理系統</title>
-    <!-- 先引入共用樣式，再引入本模組自己的 CSS -->
-    <link rel="stylesheet" href="/common/common.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>排課｜管院空間管理系統</title>
+  <!-- 先引入共用樣式，再引入本模組自己的 CSS -->
+  <link rel="stylesheet" href="/common/common.css" />
+  <style>
+    .course-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px) {
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .course-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .week-table-wrap {
+      overflow-x: auto;
+    }
+    .week-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    .week-table th,
+    .week-table td {
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+      padding: 6px;
+      width: 14.28%;
+    }
+    .week-table th {
+      background: #f8fafc;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .day-cell {
+      min-height: 120px;
+      transition: background 0.15s ease;
+    }
+    .day-cell.drag-over {
+      background: #eff6ff;
+      outline: 2px dashed #3b82f6;
+    }
+    .ev-item {
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+    }
+    .ev-item.draggable-card {
+      cursor: grab;
+    }
+    .ev-item.pending {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+    .ev-item.exception {
+      border-style: dashed;
+    }
+    .ev-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .conflict-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: none;
+      font-size: 0.85rem;
+    }
+  </style>
 </head>
 <body>
-    <!-- 空殼頁面：由負責排課模組的組員替換內容 -->
-    <main class="container">
-        <h1>排課</h1>
-        <div class="card">
-            <p class="text-muted">此模組開發中。</p>
-        </div>
-    </main>
+  <div id="navbar"></div>
 
-    <!-- 先引入共用 JS，再引入本模組自己的 JS -->
-    <script src="/common/common.js"></script>
-    <script>
-        renderNavbar();
-    </script>
+  <main class="container">
+    <h1>排課</h1>
+    <div id="msg-box"></div>
+    <div id="conflict-box" class="conflict-box"></div>
+
+    <div class="course-grid">
+      <div>
+        <div class="course-card" id="course-create-card">
+          <h3>新增課程</h3>
+          <form id="course-form">
+            <div class="form-group">
+              <label for="course-name">課程名稱</label>
+              <input id="course-name" name="course_name" type="text" required placeholder="例如：軟體工程" />
+            </div>
+            <div class="form-group">
+              <label for="course-desc">課程說明</label>
+              <input id="course-desc" name="description" type="text" placeholder="選填" />
+            </div>
+            <div class="form-group" id="admin-teacher-wrap" style="display:none;">
+              <label for="course-teacher-id">授課教師 ID（管理員可指定）</label>
+              <input id="course-teacher-id" name="teacher_id" type="number" min="1" />
+            </div>
+            <button type="submit" class="btn-primary">建立課程</button>
+          </form>
+        </div>
+
+        <div class="course-card" id="schedule-create-card">
+          <h3>新增 / 提報排課</h3>
+          <form id="schedule-form">
+            <div class="form-group">
+              <label for="sched-course-id">選擇課程</label>
+              <select id="sched-course-id" name="course_id" required></select>
+            </div>
+            <div class="form-group">
+              <label for="sched-space-id">選擇空間</label>
+              <select id="sched-space-id" name="space_id" required></select>
+            </div>
+            <div class="form-group">
+              <label for="sched-type">排課類型</label>
+              <select id="sched-type" name="schedule_type">
+                <option value="single">單次排課（single）</option>
+                <option value="weekly">每週排課（weekly）</option>
+              </select>
+            </div>
+
+            <div id="single-fields">
+              <div class="form-group">
+                <label for="sched-usage-date">上課日期</label>
+                <input id="sched-usage-date" name="usage_date" type="date" />
+              </div>
+            </div>
+
+            <div id="weekly-fields" style="display:none;">
+              <div class="form-group">
+                <label for="sched-start-date">起始日期</label>
+                <input id="sched-start-date" name="start_date" type="date" />
+              </div>
+              <div class="form-group">
+                <label for="sched-end-date">結束日期</label>
+                <input id="sched-end-date" name="end_date" type="date" />
+              </div>
+              <div class="form-group">
+                <label for="sched-weekday">星期幾（1=一 ... 7=日）</label>
+                <select id="sched-weekday" name="weekday">
+                  <option value="1">週一 (1)</option>
+                  <option value="2">週二 (2)</option>
+                  <option value="3">週三 (3)</option>
+                  <option value="4">週四 (4)</option>
+                  <option value="5">週五 (5)</option>
+                  <option value="6">週六 (6)</option>
+                  <option value="7">週日 (7)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sched-start-time">開始時間 (HH:MM)</label>
+              <input id="sched-start-time" name="start_time" type="time" value="09:10" required />
+            </div>
+            <div class="form-group">
+              <label for="sched-end-time">結束時間 (HH:MM)</label>
+              <input id="sched-end-time" name="end_time" type="time" value="12:00" required />
+            </div>
+            <div class="form-group" id="admin-status-wrap" style="display:none;">
+              <label for="sched-status">狀態（管理員可核定正式）</label>
+              <select id="sched-status" name="status">
+                <option value="pending">提報中（pending）</option>
+                <option value="approved">正式排課（approved）</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">送出排課</button>
+          </form>
+        </div>
+
+        <div class="course-card" id="delegated-create-card">
+          <h3>學生代提正式課程需求</h3>
+          <form id="delegated-form">
+            <div class="form-group">
+              <label for="del-teacher-id">委託教師 ID</label>
+              <input id="del-teacher-id" name="teacher_id" type="number" min="1" required placeholder="例如：2" />
+            </div>
+            <div class="form-group">
+              <label for="del-course-name">課程名稱</label>
+              <input id="del-course-name" name="course_name" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="del-purpose">用途說明</label>
+              <input id="del-purpose" name="purpose" type="text" required placeholder="例如：補課 / 專題演講" />
+            </div>
+            <div class="form-group">
+              <label for="del-space-id">期望空間 ID（選填）</label>
+              <input id="del-space-id" name="space_id" type="number" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="del-usage-date">日期</label>
+              <input id="del-usage-date" name="usage_date" type="date" required />
+            </div>
+            <div class="form-group">
+              <label for="del-start-time">開始時間</label>
+              <input id="del-start-time" name="start_time" type="time" value="13:10" required />
+            </div>
+            <div class="form-group">
+              <label for="del-end-time">結束時間</label>
+              <input id="del-end-time" name="end_time" type="time" value="15:00" required />
+            </div>
+            <button type="submit" class="btn-primary">送出代提申請</button>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="course-card">
+          <div class="calendar-header">
+            <div>
+              <button type="button" class="btn-sm" id="prev-week-btn">← 上一週</button>
+              <button type="button" class="btn-sm" id="today-week-btn">本週</button>
+              <button type="button" class="btn-sm" id="next-week-btn">下一週 →</button>
+            </div>
+            <strong id="week-range-label"></strong>
+          </div>
+          <p class="text-muted" id="calendar-hint" style="font-size:0.8rem; margin-top:0;">
+            提示：可將排課卡片拖曳至同一週不同日期欄位以調整日期（管理員可核定/取消單週例外）。
+          </p>
+          <div class="week-table-wrap">
+            <table class="week-table">
+              <thead>
+                <tr id="week-head-row"></tr>
+              </thead>
+              <tbody>
+                <tr id="week-body-row"></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="course-card">
+          <h3>代提申請紀錄</h3>
+          <div id="delegated-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 先引入共用 JS，再引入本模組自己的 JS -->
+  <script src="/common/common.js"></script>
+  <script>
+    let currentUser = null;
+    let currentWeekStart = getMonday(new Date());
+
+    function getMonday(d) {
+      const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = date.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      date.setDate(date.getDate() + diff);
+      return date;
+    }
+
+    function fmtDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function syncWeekdayFromDate(dateStr) {
+      if (!dateStr) return;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (!y || !m || !d) return;
+      const dt = new Date(y, m - 1, d);
+      const jsDay = dt.getDay();
+      const isoWeekday = jsDay === 0 ? 7 : jsDay;
+      const weekdaySel = document.getElementById("sched-weekday");
+      if (weekdaySel) {
+        weekdaySel.value = String(isoWeekday);
+      }
+    }
+
+    function syncEndDateWithStartDate(startDateStr) {
+      const endInput = document.getElementById("sched-end-date");
+      if (!startDateStr || !endInput) return;
+      if (!endInput.value || endInput.value < startDateStr) {
+        endInput.value = startDateStr;
+      }
+    }
+
+    function formToData(form) {
+      const fd = new FormData(form);
+      const obj = {};
+      for (const [k, v] of fd.entries()) {
+        const trimmed = typeof v === "string" ? v.trim() : v;
+        if (trimmed !== "") {
+          obj[k] = trimmed;
+        }
+      }
+      return obj;
+    }
+
+    function sendFormData(url, method = "POST", data = {}) {
+      return api(url, { method, data });
+    }
+
+    function showBanner(text, isError = false) {
+      const box = document.getElementById("msg-box");
+      if (!box) return;
+      if (typeof showMessage === "function") {
+        showMessage(box, text, isError ? "error" : "success");
+      } else {
+        box.textContent = text;
+        box.style.color = isError ? "#b91c1c" : "#15803d";
+      }
+    }
+
+    function showConflict(detail) {
+      const box = document.getElementById("conflict-box");
+      if (!detail) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+
+      box.style.display = "block";
+      const msg = "排課時段或空間與現有正式排課或預約發生衝突（HTTP 409），請調整日期、時段或空間後再試。";
+      box.innerHTML = `<strong>衝突提示：</strong>${escapeHtml(msg)}`;
+    }
+
+    function applyRoleUI() {
+      const role = currentUser?.role || "student";
+      const courseCard = document.getElementById("course-create-card");
+      const schedCard = document.getElementById("schedule-create-card");
+      const delegatedCard = document.getElementById("delegated-create-card");
+      const adminTeacherWrap = document.getElementById("admin-teacher-wrap");
+      const adminStatusWrap = document.getElementById("admin-status-wrap");
+      const hint = document.getElementById("calendar-hint");
+
+      if (role === "student") {
+        courseCard.style.display = "none";
+        schedCard.style.display = "none";
+        delegatedCard.style.display = "block";
+        adminTeacherWrap.style.display = "none";
+        adminStatusWrap.style.display = "none";
+        hint.textContent = "提示：學生目前可檢視已核定之正式排課，並可填寫左側表單代教師提出正式課程需求。";
+      } else if (role === "teacher") {
+        courseCard.style.display = "block";
+        schedCard.style.display = "block";
+        delegatedCard.style.display = "none";
+        adminTeacherWrap.style.display = "none";
+        adminStatusWrap.style.display = "none";
+        hint.textContent = "提示：教師可拖曳自己的「提報中」排課卡片調整日期；已核定之正式排課僅可由管理員調整。";
+      } else {
+        courseCard.style.display = "block";
+        schedCard.style.display = "block";
+        delegatedCard.style.display = "block";
+        adminTeacherWrap.style.display = "block";
+        adminStatusWrap.style.display = "block";
+        hint.textContent = "提示：管理員可拖曳排課卡片至同週不同日期欄位調整日期，並可核定排課或設定單週停課例外。";
+      }
+    }
+
+    function canDragEvent(ev) {
+      if (!currentUser) return false;
+      if (currentUser.role === "admin") return true;
+      if (currentUser.role === "teacher") {
+        return ev.status === "pending" && Number(ev.teacher_id) === Number(currentUser.id);
+      }
+      return false;
+    }
+
+    async function loadSpaces() {
+      const sel = document.getElementById("sched-space-id");
+      sel.innerHTML = "";
+
+      const fallbackSpaces = [
+        { id: 1, code: "空間 #1", name: "預設空間 1" },
+        { id: 2, code: "空間 #2", name: "預設空間 2" },
+      ];
+
+      fallbackSpaces.forEach(sp => {
+        const opt = document.createElement("option");
+        opt.value = sp.id;
+        opt.textContent = `${sp.code} - ${sp.name}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function loadCourses() {
+      const sel = document.getElementById("sched-course-id");
+      sel.innerHTML = "";
+      if (currentUser?.role === "student") return;
+      try {
+        const data = await api("/api/course/courses");
+        const courses = data.courses || [];
+        courses.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.course_name}（教師：${c.teacher_name || c.teacher_id}）`;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        showBanner(err.message || "無法載入課程清單", true);
+      }
+    }
+
+    async function loadWeekCalendar() {
+      const weekStr = fmtDate(currentWeekStart);
+      const endDate = new Date(currentWeekStart);
+      endDate.setDate(endDate.getDate() + 6);
+      document.getElementById("week-range-label").textContent = `${weekStr} ~ ${fmtDate(endDate)}`;
+
+      const headRow = document.getElementById("week-head-row");
+      const bodyRow = document.getElementById("week-body-row");
+      headRow.innerHTML = "";
+      bodyRow.innerHTML = "";
+
+      const dayNames = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+      const cellsByDate = {};
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(currentWeekStart);
+        d.setDate(d.getDate() + i);
+        const dStr = fmtDate(d);
+
+        const th = document.createElement("th");
+        th.innerHTML = `${dayNames[i]}<br/><span style="font-weight:normal;color:#64748b;">${dStr}</span>`;
+        headRow.appendChild(th);
+
+        const td = document.createElement("td");
+        td.className = "day-cell";
+        td.dataset.date = dStr;
+        td.addEventListener("dragover", e => {
+          e.preventDefault();
+          td.classList.add("drag-over");
+        });
+        td.addEventListener("dragleave", () => td.classList.remove("drag-over"));
+        td.addEventListener("drop", async e => {
+          e.preventDefault();
+          td.classList.remove("drag-over");
+          const schedId = e.dataTransfer.getData("text/schedule-id");
+          const origDate = e.dataTransfer.getData("text/event-date");
+          const schedType = e.dataTransfer.getData("text/schedule-type");
+          if (!schedId || dStr === origDate) return;
+          await handleDropMove(schedId, origDate, schedType, dStr);
+        });
+
+        bodyRow.appendChild(td);
+        cellsByDate[dStr] = td;
+      }
+
+      try {
+        const data = await api(`/api/course/schedules?week_start=${encodeURIComponent(weekStr)}`);
+        const events = data.events || [];
+        events.forEach(ev => {
+          const targetCell = cellsByDate[ev.date];
+          if (!targetCell) return;
+
+          const allowDrag = canDragEvent(ev);
+          const card = document.createElement("div");
+          card.className = `ev-item ${ev.status === "pending" ? "pending" : ""} ${ev.is_exception ? "exception" : ""} ${allowDrag ? "draggable-card" : ""}`;
+          card.draggable = allowDrag;
+          if (allowDrag) {
+            card.addEventListener("dragstart", e => {
+              e.dataTransfer.setData("text/schedule-id", String(ev.schedule_id));
+              e.dataTransfer.setData("text/event-date", String(ev.date));
+              e.dataTransfer.setData("text/schedule-type", String(ev.schedule_type));
+            });
+          }
+
+          const statusLabel = ev.status === "approved" ? "正式" : "提報";
+          let actionsHtml = "";
+
+          if (currentUser && currentUser.role === "admin") {
+            if (ev.status === "pending") {
+              actionsHtml += `<button type="button" class="btn-sm" onclick="approveSchedule(${ev.schedule_id})">核定</button>`;
+            }
+            if (ev.schedule_type === "weekly") {
+              actionsHtml += `<button type="button" class="btn-sm" onclick="cancelSingleWeek(${ev.schedule_id}, '${ev.date}')">單週停課</button>`;
+            }
+            actionsHtml += `<button type="button" class="btn-sm" onclick="deleteSchedule(${ev.schedule_id})">刪除</button>`;
+          } else if (currentUser && currentUser.role === "teacher" && ev.status === "pending" && Number(ev.teacher_id) === Number(currentUser.id)) {
+            actionsHtml += `<button type="button" class="btn-sm" onclick="deleteSchedule(${ev.schedule_id})">刪除</button>`;
+          }
+
+          card.innerHTML = `
+            <div><strong>${escapeHtml(ev.course_name)}</strong> [${statusLabel}]</div>
+            <div>${escapeHtml(ev.start_time)} - ${escapeHtml(ev.end_time)}</div>
+            <div>空間：${escapeHtml(ev.space_code || ev.space_id)}</div>
+            <div>教師：${escapeHtml(ev.teacher_name || ev.teacher_id)}</div>
+            ${actionsHtml ? `<div class="ev-actions">${actionsHtml}</div>` : ""}
+          `;
+          targetCell.appendChild(card);
+        });
+      } catch (err) {
+        showBanner(err.message || "載入排課行事曆失敗", true);
+      }
+    }
+
+    async function handleDropMove(schedId, origDate, schedType, targetDate) {
+      showConflict(null);
+      try {
+        if (currentUser && currentUser.role === "admin" && schedType === "weekly") {
+          await sendFormData(`/api/course/schedules/${schedId}/exceptions`, "POST", {
+            original_date: origDate,
+            action: "move",
+            new_date: targetDate,
+          });
+          showBanner(`已建立 ${origDate} 單週調課至 ${targetDate}`);
+        } else {
+          await sendFormData(`/api/course/schedules/${schedId}`, "PUT", {
+            usage_date: targetDate,
+          });
+          showBanner(`已將排課調整至 ${targetDate}`);
+        }
+        await loadWeekCalendar();
+      } catch (err) {
+        if (err.status === 409 || (err.message && err.message.includes("409"))) {
+          showConflict(err.detail || err.message);
+        } else {
+          showBanner(err.message || "調整排課失敗", true);
+        }
+      }
+    }
+
+    async function approveSchedule(schedId) {
+      showConflict(null);
+      try {
+        await sendFormData(`/api/course/schedules/${schedId}`, "PUT", {
+          status: "approved",
+        });
+        showBanner("已核定為正式排課");
+        await loadWeekCalendar();
+      } catch (err) {
+        if (err.status === 409 || (err.message && err.message.includes("409"))) {
+          showConflict(err.detail || err.message);
+        } else {
+          showBanner(err.message || "核定失敗", true);
+        }
+      }
+    }
+
+    async function cancelSingleWeek(schedId, origDate) {
+      showConflict(null);
+      try {
+        await sendFormData(`/api/course/schedules/${schedId}/exceptions`, "POST", {
+          original_date: origDate,
+          action: "cancel",
+        });
+        showBanner(`已設定 ${origDate} 單週停課`);
+        await loadWeekCalendar();
+      } catch (err) {
+        showBanner(err.message || "設定單週停課失敗", true);
+      }
+    }
+
+    async function deleteSchedule(schedId) {
+      showConflict(null);
+      try {
+        await api(`/api/course/schedules/${schedId}`, { method: "DELETE" });
+        showBanner("已刪除排課");
+        await loadWeekCalendar();
+      } catch (err) {
+        showBanner(err.message || "刪除失敗", true);
+      }
+    }
+
+    async function loadDelegatedRequests() {
+      const wrap = document.getElementById("delegated-list");
+      wrap.innerHTML = "";
+      try {
+        const data = await api("/api/course/delegated-requests");
+        const list = data.requests || [];
+        if (!list.length) {
+          wrap.innerHTML = `<p style="color:#64748b;font-size:0.85rem;">目前尚無代提申請。</p>`;
+          return;
+        }
+        list.forEach(item => {
+          const div = document.createElement("div");
+          div.style.borderBottom = "1px solid #e2e8f0";
+          div.style.padding = "8px 0";
+          div.style.fontSize = "0.85rem";
+
+          let btns = "";
+          if (item.status === "pending" && currentUser && (currentUser.role === "admin" || (currentUser.role === "teacher" && Number(item.teacher_id) === Number(currentUser.id)))) {
+            btns = `
+              <div class="ev-actions">
+                <button type="button" class="btn-sm" onclick="decideDelegated(${item.id}, 'confirm')">確認成立排課</button>
+                <button type="button" class="btn-sm" onclick="decideDelegated(${item.id}, 'reject')">駁回</button>
+              </div>
+            `;
+          }
+
+          div.innerHTML = `
+            <div><strong>${escapeHtml(item.course_name)}</strong>（狀態：${escapeHtml(item.status)}）</div>
+            <div>委託教師：${escapeHtml(item.teacher_name || item.teacher_id)}｜申請人：${escapeHtml(item.requested_by_name || item.requested_by_user_id)}</div>
+            <div>時間：${escapeHtml(item.usage_date || item.start_date || "")} ${escapeHtml(item.start_time)} - ${escapeHtml(item.end_time)}｜用途：${escapeHtml(item.purpose)}</div>
+            ${btns}
+          `;
+          wrap.appendChild(div);
+        });
+      } catch (err) {
+        wrap.innerHTML = `<p style="color:#b91c1c;font-size:0.85rem;">${escapeHtml(err.message || "無法載入代提申請")}</p>`;
+      }
+    }
+
+    async function decideDelegated(reqId, decision) {
+      try {
+        const data = { decision };
+        const spaceVal = document.getElementById("sched-space-id").value;
+        if (spaceVal) data.space_id = spaceVal;
+        await sendFormData(`/api/course/delegated-requests/${reqId}/decide`, "POST", data);
+        showBanner(decision === "confirm" ? "已確認並轉為提報排課" : "已駁回代提申請");
+        await Promise.all([loadCourses(), loadWeekCalendar(), loadDelegatedRequests()]);
+      } catch (err) {
+        showBanner(err.message || "處理代提申請失敗", true);
+      }
+    }
+
+    document.getElementById("sched-type").addEventListener("change", e => {
+      const isWeekly = e.target.value === "weekly";
+      document.getElementById("single-fields").style.display = isWeekly ? "none" : "block";
+      document.getElementById("weekly-fields").style.display = isWeekly ? "block" : "none";
+      if (isWeekly) {
+        const startVal = document.getElementById("sched-start-date").value;
+        syncWeekdayFromDate(startVal);
+        syncEndDateWithStartDate(startVal);
+      }
+    });
+
+    function handleStartDateChange(val) {
+      syncWeekdayFromDate(val);
+      syncEndDateWithStartDate(val);
+    }
+
+    document.getElementById("sched-start-date").addEventListener("change", e => {
+      handleStartDateChange(e.target.value);
+    });
+
+    document.getElementById("sched-start-date").addEventListener("input", e => {
+      handleStartDateChange(e.target.value);
+    });
+
+    document.getElementById("course-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      showConflict(null);
+      try {
+        const data = formToData(e.target);
+        await sendFormData("/api/course/courses", "POST", data);
+        e.target.reset();
+        showBanner("課程建立成功");
+        await loadCourses();
+      } catch (err) {
+        showBanner(err.message || "建立課程失敗", true);
+      }
+    });
+
+    document.getElementById("schedule-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      showConflict(null);
+      try {
+        const data = formToData(e.target);
+        await sendFormData("/api/course/schedules", "POST", data);
+        showBanner("排課送出成功");
+        await loadWeekCalendar();
+      } catch (err) {
+        if (err.status === 409 || (err.message && err.message.includes("409"))) {
+          showConflict(err.detail || err.message);
+        } else {
+          showBanner(err.message || "送出排課失敗", true);
+        }
+      }
+    });
+
+    document.getElementById("delegated-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const data = formToData(e.target);
+        await sendFormData("/api/course/delegated-requests", "POST", data);
+        e.target.reset();
+        showBanner("代提申請已送出");
+        await loadDelegatedRequests();
+      } catch (err) {
+        showBanner(err.message || "送出代提申請失敗", true);
+      }
+    });
+
+    document.getElementById("prev-week-btn").addEventListener("click", async () => {
+      currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+      await loadWeekCalendar();
+    });
+
+    document.getElementById("next-week-btn").addEventListener("click", async () => {
+      currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+      await loadWeekCalendar();
+    });
+
+    document.getElementById("today-week-btn").addEventListener("click", async () => {
+      currentWeekStart = getMonday(new Date());
+      await loadWeekCalendar();
+    });
+
+    (async function init() {
+      if (typeof renderNavbar === "function") {
+        await renderNavbar();
+      }
+      if (typeof requireLogin === "function") {
+        currentUser = await requireLogin();
+      } else {
+        const me = await api("/api/auth/me");
+        currentUser = me.user || me;
+      }
+
+      applyRoleUI();
+
+      const todayStr = fmtDate(new Date());
+      document.getElementById("sched-usage-date").value = todayStr;
+      document.getElementById("sched-start-date").value = todayStr;
+      document.getElementById("sched-end-date").value = todayStr;
+      document.getElementById("del-usage-date").value = todayStr;
+      syncWeekdayFromDate(todayStr);
+
+      await Promise.all([loadSpaces(), loadCourses(), loadWeekCalendar(), loadDelegatedRequests()]);
+    })();
+  </script>
 </body>
 </html>
