@@ -20,9 +20,13 @@ from modules.booking.service import (
     fetch_bookings_with_items,
     get_item_availability,
     get_week_bounds,
+    has_table,
+    is_space_active,
+    list_active_spaces,
     parse_date,
     parse_items_json,
     parse_time,
+    sync_space_keys,
     validate_booking_datetime,
 )
 
@@ -38,9 +42,7 @@ def list_spaces(request: Request):
     user = check_login(request)
     with get_connection() as conn:
         ensure_active_user(conn, user["id"])
-        rows = conn.execute(
-            "SELECT id, code, name, capacity FROM spaces ORDER BY code"
-        ).fetchall()
+        rows = list_active_spaces(conn)
     return {"spaces": rows}
 
 
@@ -49,15 +51,29 @@ def list_active_items(request: Request):
     user = check_login(request)
     with get_connection() as conn:
         ensure_active_user(conn, user["id"])
-        rows = conn.execute(
-            """
-            SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, s.code AS space_code
-            FROM booking_items bi
-            LEFT JOIN spaces s ON s.id = bi.space_id
-            WHERE bi.is_active = TRUE
-            ORDER BY bi.item_type DESC, bi.id ASC
-            """
-        ).fetchall()
+        sync_space_keys(conn)
+        if has_table(conn, "space_details"):
+            rows = conn.execute(
+                """
+                SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, s.code AS space_code
+                FROM booking_items bi
+                LEFT JOIN spaces s ON s.id = bi.space_id
+                LEFT JOIN space_details sd ON sd.space_id = bi.space_id
+                WHERE bi.is_active = TRUE
+                  AND (bi.space_id IS NULL OR (COALESCE(sd.is_active, TRUE) = TRUE AND NOT COALESCE(sd.is_demo, FALSE)))
+                ORDER BY bi.item_type DESC, bi.id ASC
+                """
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, s.code AS space_code
+                FROM booking_items bi
+                LEFT JOIN spaces s ON s.id = bi.space_id
+                WHERE bi.is_active = TRUE
+                ORDER BY bi.item_type DESC, bi.id ASC
+                """
+            ).fetchall()
     return {"items": rows}
 
 
@@ -133,9 +149,7 @@ def get_daily_schedule(
 
     with get_connection() as conn:
         ensure_active_user(conn, user["id"])
-        spaces = conn.execute(
-            "SELECT id, code, name, capacity FROM spaces ORDER BY code"
-        ).fetchall()
+        spaces = list_active_spaces(conn)
         bookings = fetch_bookings_with_items(
             conn,
             where_sql="""
@@ -217,6 +231,8 @@ def create_booking_request(
             space = conn.execute("SELECT id, code FROM spaces WHERE id = %s", (space_id,)).fetchone()
             if not space:
                 raise HTTPException(status_code=404, detail="找不到指定的教室")
+            if not is_space_active(conn, space_id):
+                raise HTTPException(status_code=400, detail="該教室目前已停用，無法申請借用")
 
             # 同一帳號對同一教室、重疊時段不可重複送出有效申請
             dup = conn.execute(
@@ -415,6 +431,8 @@ def admin_approve_request(
         # 依固定順序鎖定教室與物品列，防止併發超借與死鎖
         if row["request_type"] == "space_and_items" and row["space_id"] is not None:
             conn.execute("SELECT id FROM spaces WHERE id = %s FOR UPDATE", (row["space_id"],)).fetchone()
+            if not is_space_active(conn, row["space_id"]):
+                raise HTTPException(status_code=409, detail="該教室已被停用，無法核准借用")
             conflicts = check_space_conflicts(
                 conn, row["space_id"], row["usage_date"], row["start_time"], row["end_time"],
                 exclude_booking_id=booking_id,

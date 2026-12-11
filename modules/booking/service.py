@@ -319,3 +319,79 @@ def get_week_bounds(week_start_str: str | None) -> tuple[date, date]:
         today = now_taipei().date()
         start = today - timedelta(days=today.weekday())
     return start, start + timedelta(days=6)
+
+
+def has_table(conn, table_name: str) -> bool:
+    """檢查指定資料表是否存在（用於跨模組相容查詢）。"""
+    reg = conn.execute("SELECT to_regclass(%s) AS tbl", (f"public.{table_name}",)).fetchone()
+    return bool(reg and reg["tbl"])
+
+
+def list_active_spaces(conn) -> list[dict]:
+    """查詢所有可借用的啟用教室；若已整合 Space 模組則同步樓層、設備並排除停用/示範教室。"""
+    if has_table(conn, "space_details"):
+        has_floors = has_table(conn, "space_floors")
+        floor_join = "LEFT JOIN space_floors f ON f.id = d.floor_id" if has_floors else ""
+        floor_col = "COALESCE(f.name, '') AS floor" if has_floors else "'' AS floor"
+        return conn.execute(
+            f"""
+            SELECT s.id,
+                   s.code,
+                   COALESCE(d.catalog_name, s.name) AS name,
+                   COALESCE(d.catalog_capacity, s.capacity) AS capacity,
+                   {floor_col},
+                   COALESCE(d.equipment, '') AS equipment,
+                   COALESCE(d.space_type, '') AS space_type
+            FROM spaces s
+            LEFT JOIN space_details d ON d.space_id = s.id
+            {floor_join}
+            WHERE COALESCE(d.is_active, TRUE) = TRUE
+              AND NOT COALESCE(d.is_demo, FALSE)
+            ORDER BY s.code, s.id
+            """
+        ).fetchall()
+
+    return conn.execute(
+        """
+        SELECT id, code, name, capacity,
+               '' AS floor, '' AS equipment, '' AS space_type
+        FROM spaces
+        ORDER BY code, id
+        """
+    ).fetchall()
+
+
+def is_space_active(conn, space_id: int) -> bool:
+    """確認教室存在且未被 Space 模組停用。"""
+    if has_table(conn, "space_details"):
+        row = conn.execute(
+            """
+            SELECT s.id
+            FROM spaces s
+            LEFT JOIN space_details d ON d.space_id = s.id
+            WHERE s.id = %s
+              AND COALESCE(d.is_active, TRUE) = TRUE
+              AND NOT COALESCE(d.is_demo, FALSE)
+            """,
+            (space_id,),
+        ).fetchone()
+        return row is not None
+
+    row = conn.execute("SELECT id FROM spaces WHERE id = %s", (space_id,)).fetchone()
+    return row is not None
+
+
+def sync_space_keys(conn) -> None:
+    """自動為 Space 模組新增的啟用教室補建對應鑰匙（若尚未建立）。"""
+    spaces = list_active_spaces(conn)
+    for sp in spaces:
+        key_name = f"{sp['code']} 教室鑰匙"
+        conn.execute(
+            """
+            INSERT INTO booking_items (name, item_type, space_id, total_quantity)
+            VALUES (%s, 'key', %s, 1)
+            ON CONFLICT (name) DO NOTHING
+            """,
+            (key_name, sp["id"]),
+        )
+
