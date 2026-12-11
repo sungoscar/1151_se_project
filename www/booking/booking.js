@@ -166,10 +166,13 @@ async function loadBaseData() {
     allSpaces.forEach((sp) => {
         const floorPrefix = sp.floor ? `[${sp.floor}] ` : "";
         const displayName = sp.name && sp.name !== `${sp.code} 教室` ? `${sp.code} ${sp.name}` : `${sp.code} 教室`;
-        const label = `${floorPrefix}${displayName}（${sp.capacity}人）`;
+        const viewOnlyTag = sp.is_department_managed ? "" : "（僅供查詢）";
+        const label = `${floorPrefix}${displayName}（${sp.capacity}人）${viewOnlyTag}`;
         calSpaceSel.add(new Option(label, sp.id));
-        formSpaceSel.add(new Option(label, sp.id));
-        newItemSpaceSel.add(new Option(label, sp.id));
+        if (sp.is_department_managed) {
+            formSpaceSel.add(new Option(`${floorPrefix}${displayName}（${sp.capacity}人）`, sp.id));
+            newItemSpaceSel.add(new Option(`${sp.code} 教室`, sp.id));
+        }
     });
 
     // 若從 Space 模組帶入 ?space_id= 參數，自動選取該教室
@@ -177,7 +180,10 @@ async function loadBaseData() {
     const paramSpaceId = urlParams.get("space_id");
     if (paramSpaceId && allSpaces.some((s) => String(s.id) === paramSpaceId)) {
         calSpaceSel.value = paramSpaceId;
-        formSpaceSel.value = paramSpaceId;
+        const target = allSpaces.find((s) => String(s.id) === paramSpaceId);
+        if (target && target.is_department_managed) {
+            formSpaceSel.value = paramSpaceId;
+        }
     }
     updateSpaceDetailLink();
 
@@ -209,10 +215,13 @@ function updateSpaceDetailLink() {
 // ----------------------------------------------------------
 function setupCalendarControls() {
     document.getElementById("calendar-space-select").addEventListener("change", () => {
-        const formSpaceSel = document.getElementById("form-space-id");
-        formSpaceSel.value = document.getElementById("calendar-space-select").value;
+        const selectedId = document.getElementById("calendar-space-select").value;
+        const sp = allSpaces.find((s) => String(s.id) === String(selectedId));
+        if (sp && sp.is_department_managed) {
+            document.getElementById("form-space-id").value = selectedId;
+            autoSelectSpaceKey();
+        }
         updateSpaceDetailLink();
-        autoSelectSpaceKey();
         refreshCalendar();
     });
 
@@ -344,9 +353,10 @@ async function refreshDailyCalendar() {
 
         const columns = (data.spaces || []).map((sp) => ({
             key: String(sp.id),
-            label: `${sp.code}（${sp.capacity}人）`,
+            label: `${sp.code}（${sp.capacity}人）${sp.is_department_managed ? "" : " 僅查詢"}`,
             dateIso: data.usage_date,
             spaceId: String(sp.id),
+            isDepartmentManaged: Boolean(sp.is_department_managed),
         }));
 
         const bookingsByCol = {};
@@ -370,11 +380,14 @@ async function refreshWeeklyCalendar() {
         const data = await api(`/api/booking/weekly?space_id=${encodeURIComponent(spaceId)}&week_start=${encodeURIComponent(currentWeekStart)}`);
         document.getElementById("period-range-label").textContent = `${data.space.code} 教室｜${data.week_start} ～ ${data.week_end}`;
 
+        const spaceObj = data.space || allSpaces.find((s) => String(s.id) === String(spaceId));
+        const isDept = spaceObj ? Boolean(spaceObj.is_department_managed ?? true) : true;
         const columns = data.days.map((dayIso, idx) => ({
             key: dayIso,
             label: `${WEEKDAY_NAMES[idx]} (${dayIso.slice(5)})`,
             dateIso: dayIso,
             spaceId: String(spaceId),
+            isDepartmentManaged: isDept,
         }));
 
         const bookingsByCol = {};
@@ -464,6 +477,17 @@ function renderTimeGrid(columns, bookingsByCol) {
             slot.addEventListener("mousedown", (e) => {
                 if (e.button !== 0) return;
                 e.preventDefault();
+                if (colDef.isDepartmentManaged === false) {
+                    const sp = allSpaces.find((s) => String(s.id) === String(colDef.spaceId));
+                    const code = sp ? sp.code : "此教室";
+                    showMessage(
+                        document.getElementById("global-message"),
+                        `${code} 非資管系管轄教室，僅供查看使用狀況；如需借用請向管院院辦或所屬系辦申請。`,
+                        "info"
+                    );
+                    return;
+                }
+                showMessage(document.getElementById("global-message"), "", "info");
                 container.querySelectorAll(".cal-slot.is-selecting").forEach((el) => el.classList.remove("is-selecting"));
                 dragState.active = true;
                 dragState.colDef = colDef;

@@ -128,6 +128,32 @@ class TestBookingRouterPermissions(unittest.TestCase):
             res = booking_router.admin_reject_request(req, booking_id=10, review_comment="")
             self.assertEqual(res["message"], "已退件")
 
+    def test_non_department_classroom_booking_rejected_403(self):
+        req = make_request({"user_id": 2, "name": "Student", "role": "student"})
+        mock_conn = MagicMock()
+        mock_conn.__enter__.return_value = mock_conn
+        mock_conn.__exit__.return_value = False
+        mock_conn.execute.return_value.fetchone.side_effect = [
+            {"id": 2, "username": "student1", "name": "Student", "role": "student", "status": "active"},
+            {"id": 99, "code": "268"},
+        ]
+        tomorrow = (now_taipei().date() + timedelta(days=1)).isoformat()
+        with patch("modules.booking.router.get_connection", return_value=mock_conn):
+            with self.assertRaises(HTTPException) as ctx:
+                booking_router.create_booking_request(
+                    req,
+                    request_type="space_and_items",
+                    space_id=99,
+                    usage_date=tomorrow,
+                    start_time="10:00",
+                    end_time="11:00",
+                    purpose_type="meeting",
+                    purpose_detail="",
+                    delegated_teacher_id=None,
+                    items_json="[]",
+                )
+            self.assertEqual(ctx.exception.status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()
