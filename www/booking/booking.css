@@ -1,0 +1,561 @@
+/* ==========================================================
+   www/booking/booking.css
+   空間/物品預約借用模組專用樣式（搭配 /common/common.css）
+   ========================================================== */
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+}
+
+.tab-btn.active {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+.calendar-toolbar,
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.week-label {
+    font-weight: 600;
+    min-width: 190px;
+    text-align: center;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.legend-box.status-approved {
+    background: #84cc16;
+    border: 1px solid #65a30d;
+}
+
+.legend-box.status-checked_out {
+    background: #0284c7;
+    border: 1px solid #0369a1;
+}
+
+.legend-box.status-pending {
+    background: #fef3c7;
+    border: 1px dashed #d97706;
+}
+
+.view-switch {
+    display: inline-flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.view-btn {
+    border: none;
+    background: #ffffff;
+    color: #334155;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.view-btn + .view-btn {
+    border-left: 1px solid #cbd5e1;
+}
+
+.view-btn.active {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.calendar-layout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.mini-cal-sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mini-cal-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+    background: #ffffff;
+}
+
+.mini-cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+    padding: 0 2px;
+}
+
+.mini-cal-nav {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #334155;
+}
+
+.mini-cal-nav:hover {
+    background: #f1f5f9;
+}
+
+.mini-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.mini-cal-weekday {
+    color: #64748b;
+    font-size: 11px;
+    padding: 2px 0;
+}
+
+.mini-cal-day {
+    border: none;
+    background: transparent;
+    padding: 4px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #1e293b;
+}
+
+.mini-cal-day:hover {
+    background: #eff6ff;
+}
+
+.mini-cal-day.other-month {
+    color: #94a3b8;
+}
+
+.mini-cal-day.is-today {
+    border: 1px solid #1d4ed8;
+    font-weight: 600;
+}
+
+.mini-cal-day.is-in-week {
+    background: #e0f2fe;
+}
+
+.mini-cal-day.is-selected {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .calendar-layout {
+        flex-direction: column;
+    }
+    .mini-cal-sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    .mini-cal-card {
+        flex: 1;
+        min-width: 200px;
+    }
+}
+
+/* 08:00-22:00 半小時制週曆 / 日曆 */
+.week-calendar-wrap {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+.week-calendar {
+    display: grid;
+    grid-template-columns: 72px repeat(var(--col-count, 7), minmax(120px, 1fr));
+    min-width: 720px;
+    position: relative;
+}
+
+.cal-header-cell {
+    background: #f1f5f9;
+    border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+    padding: 8px 6px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.cal-time-cell {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #cbd5e1;
+    padding: 0 6px;
+    font-size: 12px;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+}
+
+.cal-day-column {
+    position: relative;
+    border-right: 1px solid #e2e8f0;
+    user-select: none;
+}
+
+.cal-slot {
+    height: 28px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+}
+
+.cal-slot:nth-child(even) {
+    border-bottom: 1px solid #e2e8f0;
+    background: #fafbfc;
+}
+
+.cal-slot:hover {
+    background: #eff6ff;
+}
+
+.cal-slot.is-selecting {
+    background: #bfdbfe !important;
+    border-bottom-color: #93c5fd !important;
+}
+
+.cal-event {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border-radius: 4px;
+    padding: 3px 5px;
+    font-size: 12px;
+    line-height: 1.25;
+    overflow: hidden;
+    z-index: 2;
+    box-sizing: border-box;
+    cursor: default;
+}
+
+.cal-event.event-approved {
+    background: #84cc16;
+    color: #0f172a;
+    border: 1px solid #65a30d;
+}
+
+.cal-event.event-checked_out {
+    background: #0284c7;
+    color: #ffffff;
+    border: 1px solid #0369a1;
+}
+
+.cal-event.event-pending {
+    background: rgba(254, 243, 199, 0.92);
+    color: #92400e;
+    border: 1px dashed #d97706;
+}
+
+.cal-event-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-event-sub {
+    font-size: 11px;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 表單排版 */
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.form-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+@media (max-width: 768px) {
+    .form-grid-2,
+    .form-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 修正 common.css 對 .form-group input{width:100%} 導致 radio/checkbox 錯位的問題 */
+.form-group input[type="radio"],
+.form-group input[type="checkbox"] {
+    width: auto;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.radio-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+}
+
+.form-group label.radio-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.form-group label.radio-option:has(input:checked) {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+    color: #1e3a8a;
+}
+
+.items-checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+}
+
+.item-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.item-check-row.is-checked {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.form-group .item-check-row label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+}
+
+.item-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.form-group input.item-qty-input {
+    width: 68px;
+    flex-shrink: 0;
+    padding: 5px 8px;
+    text-align: center;
+}
+
+.item-avail-hint {
+    font-size: 12px;
+    color: #475569;
+    background: #e2e8f0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.item-check-row.is-checked .item-avail-hint {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.tag-approved { background: #dcfce7; color: #166534; }
+.tag-checked_out { background: #dbeafe; color: #1e40af; }
+.tag-pending { background: #fef3c7; color: #92400e; }
+.tag-rejected { background: #fee2e2; color: #991b1b; }
+.tag-cancelled { background: #e2e8f0; color: #475569; }
+.tag-returned { background: #e0e7ff; color: #3730a3; }
+
+.conflict-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 150px;
+}
+
+.inline-comment {
+    width: 100%;
+    font-size: 12px;
+    padding: 4px 6px;
+}
+
+/* 彈窗 */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+}
+
+.modal-backdrop.hidden {
+    display: none;
+}
+
+.modal-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.handover-items {
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.handover-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border-radius: 4px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.checkbox-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
