@@ -1,0 +1,321 @@
+# ==========================================================
+# modules/booking/service.py
+# 功能：空間/物品預約借用模組的核心業務邏輯、時間驗證與並行控制
+# ==========================================================
+
+import json
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from fastapi import HTTPException
+
+TAIPEI_TZ = ZoneInfo("Asia/Taipei")
+MIN_BOOKING_TIME = time(8, 0)
+MAX_BOOKING_TIME = time(22, 0)
+
+VALID_REQUEST_TYPES = {"space_and_items", "items_only"}
+VALID_PURPOSE_TYPES = {"meeting", "lecture", "seminar", "item_only", "other"}
+OCCUPYING_STATUSES = ("approved", "checked_out")
+USER_ACTIVE_STATUSES = ("pending", "approved", "checked_out")
+
+
+def now_taipei() -> datetime:
+    """回傳台北時區的目前本地時間（無 tzinfo，對應 PostgreSQL TIMESTAMP(0)）。"""
+    return datetime.now(TAIPEI_TZ).replace(tzinfo=None, microsecond=0)
+
+
+def parse_date(value: str) -> date:
+    try:
+        return date.fromisoformat(value.strip())
+    except (ValueError, AttributeError) as err:
+        raise HTTPException(status_code=400, detail="日期格式錯誤，請使用 YYYY-MM-DD") from err
+
+
+def parse_time(value: str) -> time:
+    try:
+        parts = value.strip().split(":")
+        if len(parts) not in (2, 3):
+            raise ValueError
+        hour, minute = int(parts[0]), int(parts[1])
+        second = int(parts[2]) if len(parts) == 3 else 0
+        return time(hour, minute, second)
+    except (ValueError, AttributeError) as err:
+        raise HTTPException(status_code=400, detail="時間格式錯誤，請使用 HH:MM（24 小時制）") from err
+
+
+def validate_booking_datetime(usage_date_str: str, start_time_str: str, end_time_str: str) -> tuple[date, time, time]:
+    """驗證預約日期與時段：08:00–22:00、半小時為單位、不可預約過去時間。"""
+    usage_date = parse_date(usage_date_str)
+    start_time = parse_time(start_time_str)
+    end_time = parse_time(end_time_str)
+
+    if start_time.second != 0 or end_time.second != 0:
+        raise HTTPException(status_code=400, detail="時間須以半小時（00 或 30 分）為單位")
+    if start_time.minute not in (0, 30) or end_time.minute not in (0, 30):
+        raise HTTPException(status_code=400, detail="時間須以半小時（00 或 30 分）為單位")
+    if start_time < MIN_BOOKING_TIME or end_time > MAX_BOOKING_TIME:
+        raise HTTPException(status_code=400, detail="開放預約時間為 08:00 至 22:00")
+    if start_time >= end_time:
+        raise HTTPException(status_code=400, detail="結束時間必須晚於開始時間")
+
+    start_dt = datetime.combine(usage_date, start_time)
+    if start_dt < now_taipei():
+        raise HTTPException(status_code=400, detail="不可預約過去的日期或時間")
+
+    return usage_date, start_time, end_time
+
+
+def ensure_active_user(conn, user_id: int) -> dict:
+    """從資料庫即時確認使用者狀態為 active，避免沿用過期 Session。"""
+    row = conn.execute(
+        "SELECT id, username, name, role, status FROM users WHERE id = %s",
+        (user_id,),
+    ).fetchone()
+    if not row or row["status"] != "active":
+        raise HTTPException(status_code=403, detail="帳號尚未啟用或已被停權，無法執行此操作")
+    return row
+
+
+def parse_items_json(items_json: str) -> list[dict]:
+    """解析前端傳入的物品清單 JSON：[{'item_id': int, 'qty': int}]。"""
+    if not items_json or not items_json.strip():
+        return []
+    try:
+        raw = json.loads(items_json)
+    except json.JSONDecodeError as err:
+        raise HTTPException(status_code=400, detail="物品清單格式錯誤") from err
+
+    if not isinstance(raw, list):
+        raise HTTPException(status_code=400, detail="物品清單必須為陣列")
+
+    merged: dict[int, int] = {}
+    for entry in raw:
+        if not isinstance(entry, dict):
+            raise HTTPException(status_code=400, detail="物品項目格式錯誤")
+        try:
+            item_id = int(entry["item_id"])
+            qty = int(entry["qty"])
+        except (KeyError, TypeError, ValueError) as err:
+            raise HTTPException(status_code=400, detail="物品 ID 與數量必須為整數") from err
+        if qty <= 0:
+            raise HTTPException(status_code=400, detail="借用數量必須大於 0")
+        merged[item_id] = merged.get(item_id, 0) + qty
+
+    return [{"item_id": k, "qty": v} for k, v in sorted(merged.items())]
+
+
+def check_course_conflicts(conn, space_id: int, usage_date: date, start_time: time, end_time: time) -> list[dict]:
+    """預留與 Course 模組正式排課的衝突檢查（待 core/availability.py 整合）。"""
+    reg = conn.execute("SELECT to_regclass('public.course_schedules') AS tbl").fetchone()
+    if not reg or not reg["tbl"]:
+        return []
+    return []
+
+
+def check_space_conflicts(
+    conn,
+    space_id: int,
+    usage_date: date,
+    start_time: time,
+    end_time: time,
+    exclude_booking_id: int | None = None,
+) -> list[dict]:
+    """檢查指定教室與時段是否與已核准/已借出之借用或正式課程衝突。"""
+    params: list = [space_id, usage_date, end_time, start_time]
+    exclude_sql = ""
+    if exclude_booking_id is not None:
+        exclude_sql = " AND br.id <> %s"
+        params.append(exclude_booking_id)
+
+    rows = conn.execute(
+        f"""
+        SELECT br.id, br.status, br.start_time, br.end_time, br.purpose_detail,
+               u.name AS applicant_name
+        FROM booking_requests br
+        JOIN users u ON u.id = br.user_id
+        WHERE br.space_id = %s
+          AND br.usage_date = %s
+          AND br.status = ANY(%s)
+          AND br.start_time < %s
+          AND %s < br.end_time
+          {exclude_sql}
+        ORDER BY br.start_time
+        """,
+        (space_id, usage_date, list(OCCUPYING_STATUSES), end_time, start_time, *([exclude_booking_id] if exclude_booking_id is not None else [])),
+    ).fetchall()
+
+    conflicts = [
+        {
+            "source": "booking",
+            "id": r["id"],
+            "status": r["status"],
+            "start_time": r["start_time"].strftime("%H:%M"),
+            "end_time": r["end_time"].strftime("%H:%M"),
+            "title": f"{r['applicant_name']}（{r['purpose_detail']}）" if r["purpose_detail"] else r["applicant_name"],
+        }
+        for r in rows
+    ]
+    conflicts.extend(check_course_conflicts(conn, space_id, usage_date, start_time, end_time))
+    return conflicts
+
+
+def get_item_availability(
+    conn,
+    usage_date: date,
+    start_time: time,
+    end_time: time,
+    item_ids: list[int] | None = None,
+    exclude_booking_id: int | None = None,
+) -> dict[int, dict]:
+    """計算指定日期與時段各物品的總量、已預留量（approved/checked_out）與剩餘可用量。"""
+    if item_ids is not None and len(item_ids) == 0:
+        return {}
+
+    item_filter = "WHERE bi.id = ANY(%s)" if item_ids is not None else "WHERE bi.is_active = TRUE"
+    item_params = (item_ids,) if item_ids is not None else ()
+    items = conn.execute(
+        f"""
+        SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, bi.is_active
+        FROM booking_items bi
+        {item_filter}
+        ORDER BY bi.item_type DESC, bi.id ASC
+        """,
+        item_params,
+    ).fetchall()
+
+    if not items:
+        return {}
+
+    target_ids = [item["id"] for item in items]
+    exclude_sql = "AND br.id <> %s" if exclude_booking_id is not None else ""
+    reserved_params: list = [target_ids, usage_date, list(OCCUPYING_STATUSES), end_time, start_time]
+    if exclude_booking_id is not None:
+        reserved_params.append(exclude_booking_id)
+
+    reserved_rows = conn.execute(
+        f"""
+        SELECT bri.item_id, COALESCE(SUM(bri.requested_qty), 0) AS reserved_qty
+        FROM booking_request_items bri
+        JOIN booking_requests br ON br.id = bri.booking_id
+        WHERE bri.item_id = ANY(%s)
+          AND br.usage_date = %s
+          AND br.status = ANY(%s)
+          AND br.start_time < %s
+          AND %s < br.end_time
+          {exclude_sql}
+        GROUP BY bri.item_id
+        """,
+        tuple(reserved_params),
+    ).fetchall()
+    reserved_map = {r["item_id"]: int(r["reserved_qty"]) for r in reserved_rows}
+
+    result = {}
+    for item in items:
+        reserved = reserved_map.get(item["id"], 0)
+        available = max(0, int(item["total_quantity"]) - reserved)
+        result[item["id"]] = {
+            "id": item["id"],
+            "name": item["name"],
+            "item_type": item["item_type"],
+            "space_id": item["space_id"],
+            "total_quantity": int(item["total_quantity"]),
+            "reserved_quantity": reserved,
+            "available_quantity": available,
+            "is_active": item["is_active"],
+        }
+    return result
+
+
+def serialize_booking_row(row: dict, items: list[dict] | None = None) -> dict:
+    """將資料庫回傳的借用紀錄列轉為前端可用的 JSON 結構。"""
+    return {
+        "id": row["id"],
+        "user_id": row["user_id"],
+        "applicant_name": row.get("applicant_name", ""),
+        "applicant_username": row.get("applicant_username", ""),
+        "applicant_role": row.get("applicant_role", ""),
+        "request_type": row["request_type"],
+        "space_id": row["space_id"],
+        "space_code": row.get("space_code"),
+        "space_name": row.get("space_name"),
+        "usage_date": row["usage_date"].isoformat(),
+        "start_time": row["start_time"].strftime("%H:%M"),
+        "end_time": row["end_time"].strftime("%H:%M"),
+        "purpose_type": row["purpose_type"],
+        "purpose_detail": row["purpose_detail"],
+        "delegated_teacher_id": row["delegated_teacher_id"],
+        "delegated_teacher_name": row.get("delegated_teacher_name"),
+        "status": row["status"],
+        "review_comment": row["review_comment"] or "",
+        "reviewed_by_name": row.get("reviewed_by_name"),
+        "reviewed_at": row["reviewed_at"].strftime("%Y-%m-%d %H:%M:%S") if row["reviewed_at"] else None,
+        "checked_out_at": row["checked_out_at"].strftime("%Y-%m-%d %H:%M:%S") if row["checked_out_at"] else None,
+        "returned_at": row["returned_at"].strftime("%Y-%m-%d %H:%M:%S") if row["returned_at"] else None,
+        "has_issue": bool(row["has_issue"]),
+        "issue_note": row["issue_note"] or "",
+        "created_at": row["created_at"].strftime("%Y-%m-%d %H:%M:%S") if row["created_at"] else None,
+        "items": items if items is not None else [],
+    }
+
+
+def fetch_bookings_with_items(conn, where_sql: str = "", params: tuple = (), order_sql: str = "ORDER BY br.created_at ASC, br.id ASC") -> list[dict]:
+    """查詢借用紀錄並附加對應物品明細。"""
+    rows = conn.execute(
+        f"""
+        SELECT br.*,
+               u.name AS applicant_name,
+               u.username AS applicant_username,
+               u.role AS applicant_role,
+               s.code AS space_code,
+               s.name AS space_name,
+               dt.name AS delegated_teacher_name,
+               rv.name AS reviewed_by_name
+        FROM booking_requests br
+        JOIN users u ON u.id = br.user_id
+        LEFT JOIN spaces s ON s.id = br.space_id
+        LEFT JOIN users dt ON dt.id = br.delegated_teacher_id
+        LEFT JOIN users rv ON rv.id = br.reviewed_by
+        {where_sql}
+        {order_sql}
+        """,
+        params,
+    ).fetchall()
+
+    if not rows:
+        return []
+
+    booking_ids = [r["id"] for r in rows]
+    item_rows = conn.execute(
+        """
+        SELECT bri.*, bi.name AS item_name, bi.item_type, bi.total_quantity
+        FROM booking_request_items bri
+        JOIN booking_items bi ON bi.id = bri.item_id
+        WHERE bri.booking_id = ANY(%s)
+        ORDER BY bi.item_type DESC, bi.id ASC
+        """,
+        (booking_ids,),
+    ).fetchall()
+
+    items_by_booking: dict[int, list[dict]] = {}
+    for ir in item_rows:
+        items_by_booking.setdefault(ir["booking_id"], []).append({
+            "item_id": ir["item_id"],
+            "item_name": ir["item_name"],
+            "item_type": ir["item_type"],
+            "total_quantity": ir["total_quantity"],
+            "requested_qty": ir["requested_qty"],
+            "actual_checkout_qty": ir["actual_checkout_qty"],
+            "actual_return_qty": ir["actual_return_qty"],
+        })
+
+    return [serialize_booking_row(r, items_by_booking.get(r["id"], [])) for r in rows]
+
+
+def get_week_bounds(week_start_str: str | None) -> tuple[date, date]:
+    """取得週一至週日的日期區間。未傳入時預設為本週。"""
+    if week_start_str:
+        start = parse_date(week_start_str)
+    else:
+        today = now_taipei().date()
+        start = today - timedelta(days=today.weekday())
+    return start, start + timedelta(days=6)
