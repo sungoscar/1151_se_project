@@ -48,8 +48,8 @@ def _expand_schedule_occurrences(schedule: dict, exceptions: list[dict]) -> list
     """產生套用單週例外後的實際排課場次清單（日期、空間、時間）。"""
     sched_id = schedule["id"]
     space_id = schedule["space_id"]
-    start_time = schedule["start_time"]
-    end_time = schedule["end_time"]
+    start_time = str(schedule["start_time"])[:5]
+    end_time = str(schedule["end_time"])[:5]
     sched_type = schedule["schedule_type"]
 
     exc_by_orig_date: dict[str, list[dict]] = {}
@@ -101,8 +101,8 @@ def _expand_schedule_occurrences(schedule: dict, exceptions: list[dict]) -> list
                     "course_id": schedule["course_id"],
                     "space_id": ex["new_space_id"] or space_id,
                     "date": new_d.isoformat(),
-                    "start_time": ex["new_start_time"] or start_time,
-                    "end_time": ex["new_end_time"] or end_time,
+                    "start_time": str(ex["new_start_time"])[:5] if ex["new_start_time"] else start_time,
+                    "end_time": str(ex["new_end_time"])[:5] if ex["new_end_time"] else end_time,
                     "status": schedule["status"],
                     "is_exception": True,
                 })
@@ -119,7 +119,7 @@ def _check_conflicts(
     end_time: str,
     exclude_schedule_id: Optional[int] = None,
 ) -> dict:
-    """檢查與其他課程排課及預約借用（若 bookings 資料表已存在）的時段衝突。"""
+    """檢查與其他課程排課及預約借用（booking_requests）的時段衝突。"""
     target_set = set(target_dates)
     all_sched_rows = conn.execute("SELECT * FROM course_schedules").fetchall()
     all_exc_rows = conn.execute("SELECT * FROM course_schedule_exceptions").fetchall()
@@ -160,8 +160,9 @@ def _check_conflicts(
         booking_rows = conn.execute(
             """
             SELECT id, space_id, usage_date, start_time, end_time, status
-            FROM bookings
+            FROM booking_requests
             WHERE space_id = %s
+              AND request_type = 'space_and_items'
               AND status IN ('pending', 'approved', 'checked_out')
             """,
             (space_id,),
@@ -269,6 +270,186 @@ def create_course(
         conn.commit()
 
     return {"course": _row_to_dict(created)}
+
+
+@router.put("/courses/{course_id}")
+def update_course(
+    course_id: int,
+    request: Request,
+    course_name: Optional[str] = Form(None),
+    description: Optional[str] = Form(None),
+    teacher_id: Optional[int] = Form(None),
+    user: dict = Depends(check_login),
+):
+    _require_roles(user, "teacher", "admin")
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM course_courses WHERE id = %s", (course_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="找不到指定的課程")
+        existing = _row_to_dict(row)
+
+        if user["role"] == "teacher" and existing["teacher_id"] != user["id"]:
+            raise HTTPException(status_code=403, detail="無權限修改其他教師的課程")
+
+        new_name = (course_name if course_name is not None else existing["course_name"]).strip()
+        if not new_name:
+            raise HTTPException(status_code=400, detail="課程名稱不可為空")
+
+        new_desc = (description.strip() or None) if description is not None else existing["description"]
+        new_teacher_id = existing["teacher_id"]
+        if user["role"] == "admin" and teacher_id is not None:
+            t_row = conn.execute("SELECT id FROM users WHERE id = %s", (teacher_id,)).fetchone()
+            if not t_row:
+                raise HTTPException(status_code=404, detail="找不到指定的教師帳號")
+            new_teacher_id = teacher_id
+
+        updated = conn.execute(
+            """
+            UPDATE course_courses
+            SET course_name = %s, description = %s, teacher_id = %s
+            WHERE id = %s
+            RETURNING *
+            """,
+            (new_name, new_desc, new_teacher_id, course_id),
+        ).fetchone()
+        conn.commit()
+
+    return {"course": _row_to_dict(updated)}
+
+
+@router.delete("/courses/{course_id}")
+def delete_course(
+    course_id: int,
+    request: Request,
+    user: dict = Depends(check_login),
+):
+    _require_roles(user, "teacher", "admin")
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM course_courses WHERE id = %s", (course_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="找不到指定的課程")
+        existing = _row_to_dict(row)
+
+        if user["role"] == "teacher":
+            if existing["teacher_id"] != user["id"]:
+                raise HTTPException(status_code=403, detail="無權限刪除其他教師的課程")
+            approved_cnt = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM course_schedules WHERE course_id = %s AND status = 'approved'",
+                (course_id,),
+            ).fetchone()["cnt"]
+            if approved_cnt > 0:
+                raise HTTPException(status_code=403, detail="此課程已有核定之正式排課，僅可由管理員刪除")
+
+        conn.execute("DELETE FROM course_schedules WHERE course_id = %s", (course_id,))
+        conn.execute("DELETE FROM course_courses WHERE id = %s", (course_id,))
+        conn.commit()
+
+    return {"deleted": True, "id": course_id}
+
+
+@router.get("/conflicts")
+def list_schedule_conflicts(request: Request, user: dict = Depends(check_login)):
+    """管理員／教師檢視所有排課時間衝突清單（包含尚未核准之 pending 彼此重疊、與正式排課或借用衝突）。"""
+    _require_roles(user, "teacher", "admin")
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT s.*, c.course_name, c.teacher_id,
+                   u.name AS teacher_name, sp.code AS space_code, sp.name AS space_name
+            FROM course_schedules s
+            JOIN course_courses c ON s.course_id = c.id
+            JOIN users u ON c.teacher_id = u.id
+            JOIN spaces sp ON s.space_id = sp.id
+            ORDER BY s.id ASC
+            """
+        ).fetchall()
+        exc_rows = conn.execute("SELECT * FROM course_schedule_exceptions").fetchall()
+        exceptions = [_row_to_dict(e) for e in exc_rows]
+
+        booking_rows = []
+        try:
+            conn.execute("SAVEPOINT sp_all_booking_conflicts")
+            booking_rows = conn.execute(
+                """
+                SELECT br.id, br.space_id, br.usage_date, br.start_time, br.end_time, br.status,
+                       br.purpose_detail, u.name AS borrower_name, sp.code AS space_code
+                FROM booking_requests br
+                JOIN users u ON br.user_id = u.id
+                LEFT JOIN spaces sp ON br.space_id = sp.id
+                WHERE br.request_type = 'space_and_items'
+                  AND br.status IN ('pending', 'approved', 'checked_out')
+                """
+            ).fetchall()
+            conn.execute("RELEASE SAVEPOINT sp_all_booking_conflicts")
+        except Exception:
+            conn.execute("ROLLBACK TO SAVEPOINT sp_all_booking_conflicts")
+
+    schedules = [_row_to_dict(r) for r in rows]
+    all_occurrences = []
+    for sc in schedules:
+        for occ in _expand_schedule_occurrences(sc, exceptions):
+            all_occurrences.append({
+                **occ,
+                "course_name": sc["course_name"],
+                "teacher_id": sc["teacher_id"],
+                "teacher_name": sc["teacher_name"],
+                "space_code": sc["space_code"],
+                "space_name": sc["space_name"],
+                "schedule_type": sc["schedule_type"],
+            })
+
+    conflicts = []
+    n = len(all_occurrences)
+    for i in range(n):
+        a = all_occurrences[i]
+        for j in range(i + 1, n):
+            b = all_occurrences[j]
+            if a["schedule_id"] == b["schedule_id"]:
+                continue
+            if a["space_id"] == b["space_id"] and a["date"] == b["date"]:
+                if _time_overlaps(a["start_time"], a["end_time"], b["start_time"], b["end_time"]):
+                    if user["role"] == "teacher" and a["teacher_id"] != user["id"] and b["teacher_id"] != user["id"]:
+                        continue
+                    conflicts.append({
+                        "conflict_type": "course_vs_course",
+                        "severity": "hard" if ("approved" in (a["status"], b["status"])) else "pending_overlap",
+                        "date": a["date"],
+                        "space_id": a["space_id"],
+                        "space_code": a["space_code"],
+                        "item_a": a,
+                        "item_b": b,
+                    })
+
+    bookings = [_row_to_dict(br) for br in booking_rows]
+    for a in all_occurrences:
+        if user["role"] == "teacher" and a["teacher_id"] != user["id"]:
+            continue
+        for bk in bookings:
+            bk_date = bk["usage_date"].isoformat() if isinstance(bk.get("usage_date"), date) else str(bk.get("usage_date"))
+            bk_start = str(bk["start_time"])[:5]
+            bk_end = str(bk["end_time"])[:5]
+            if a["space_id"] == bk["space_id"] and a["date"] == bk_date:
+                if _time_overlaps(a["start_time"], a["end_time"], bk_start, bk_end):
+                    conflicts.append({
+                        "conflict_type": "course_vs_booking",
+                        "severity": "hard" if bk["status"] in ("approved", "checked_out") else "pending_overlap",
+                        "date": a["date"],
+                        "space_id": a["space_id"],
+                        "space_code": a["space_code"],
+                        "item_a": a,
+                        "item_b": {
+                            "source": "booking",
+                            "booking_id": bk["id"],
+                            "course_name": f"借用申請 #{bk['id']}（{bk['purpose_detail']}）",
+                            "teacher_name": bk["borrower_name"],
+                            "start_time": bk_start,
+                            "end_time": bk_end,
+                            "status": bk["status"],
+                        },
+                    })
+
+    conflicts.sort(key=lambda x: (x["date"], x["item_a"]["start_time"]))
+    return {"conflicts": conflicts}
 
 
 @router.get("/schedules")
@@ -511,8 +692,8 @@ def update_schedule(
                 raise HTTPException(status_code=403, detail="教師無法將排課狀態設為已核准（approved）")
 
         new_space_id = space_id if space_id is not None else existing["space_id"]
-        new_start = _parse_hhmm(start_time, "start_time") if start_time else existing["start_time"]
-        new_end = _parse_hhmm(end_time, "end_time") if end_time else existing["end_time"]
+        new_start = _parse_hhmm(start_time, "start_time") if start_time else str(existing["start_time"])[:5]
+        new_end = _parse_hhmm(end_time, "end_time") if end_time else str(existing["end_time"])[:5]
         if not (new_start < new_end):
             raise HTTPException(status_code=400, detail="開始時間（start_time）須早於結束時間（end_time）")
 
@@ -653,14 +834,14 @@ def create_schedule_exception(
 
         target_new_d = orig_d
         target_space = sc["space_id"]
-        target_start = sc["start_time"]
-        target_end = sc["end_time"]
+        target_start = str(sc["start_time"])[:5]
+        target_end = str(sc["end_time"])[:5]
 
         if act == "move":
             target_new_d = _parse_date(new_date, "new_date") or orig_d
             target_space = new_space_id if new_space_id is not None else sc["space_id"]
-            target_start = _parse_hhmm(new_start_time, "new_start_time") if new_start_time else sc["start_time"]
-            target_end = _parse_hhmm(new_end_time, "new_end_time") if new_end_time else sc["end_time"]
+            target_start = _parse_hhmm(new_start_time, "new_start_time") if new_start_time else str(sc["start_time"])[:5]
+            target_end = _parse_hhmm(new_end_time, "new_end_time") if new_end_time else str(sc["end_time"])[:5]
             if not (target_start < target_end):
                 raise HTTPException(status_code=400, detail="新開始時間（new_start_time）須早於新結束時間（new_end_time）")
 

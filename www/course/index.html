@@ -9,7 +9,7 @@
   <style>
     .course-grid {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 16px;
       align-items: start;
       margin-top: 12px;
@@ -101,16 +101,23 @@
     .ev-actions {
       display: flex;
       gap: 4px;
-      margin-top: 4px;
+      margin-top: 5px;
       flex-wrap: wrap;
     }
     .btn-sm {
-      padding: 2px 6px;
+      padding: 2px 7px;
       font-size: 0.75rem;
       border-radius: 4px;
       border: 1px solid #cbd5e1;
       background: #fff;
       cursor: pointer;
+    }
+    .btn-sm:hover {
+      background: #f1f5f9;
+    }
+    .btn-danger {
+      color: #b91c1c;
+      border-color: #fecaca;
     }
     .btn-primary {
       background: #2563eb;
@@ -129,6 +136,46 @@
       margin-bottom: 12px;
       display: none;
       font-size: 0.85rem;
+    }
+    .list-row {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 0;
+      font-size: 0.85rem;
+    }
+    .list-row:last-child {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-hard {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .badge-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      width: 92%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
     }
   </style>
 </head>
@@ -159,6 +206,11 @@
             </div>
             <button type="submit" class="btn-primary">建立課程</button>
           </form>
+        </div>
+
+        <div class="course-card" id="course-list-card">
+          <h3>課程清單（可編輯 / 刪除）</h3>
+          <div id="course-list-wrap"></div>
         </div>
 
         <div class="course-card" id="schedule-create-card">
@@ -276,7 +328,7 @@
             <strong id="week-range-label"></strong>
           </div>
           <p class="text-muted" id="calendar-hint" style="font-size:0.8rem; margin-top:0;">
-            提示：可將排課卡片拖曳至同一週不同日期欄位以調整日期（管理員可核定/取消單週例外）。
+            提示：可將排課卡片拖曳至同一週不同日期欄位以調整日期，或點擊卡片上的「編輯時段/教室」修改時間與空間。
           </p>
           <div class="week-table-wrap">
             <table class="week-table">
@@ -290,6 +342,17 @@
           </div>
         </div>
 
+        <div class="course-card" id="conflict-panel-card" style="display:none;">
+          <div class="calendar-header" style="margin-bottom:6px;">
+            <h3 style="margin:0;">排課時間衝突清單（含教師 pending 志願重疊）</h3>
+            <button type="button" class="btn-sm" onclick="loadConflictList()">重新檢查</button>
+          </div>
+          <p style="color:#64748b;font-size:0.8rem;margin-top:0;">
+            列出同一教室、同一日期時段重疊的排課紀錄與借用申請，協助管理員與教師協調。
+          </p>
+          <div id="conflict-list-wrap"></div>
+        </div>
+
         <div class="course-card">
           <h3>代提申請紀錄</h3>
           <div id="delegated-list"></div>
@@ -298,11 +361,61 @@
     </div>
   </main>
 
+  <!-- 編輯課程 Modal -->
+  <div id="edit-course-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">編輯課程</h3>
+      <form id="edit-course-form">
+        <input type="hidden" id="edit-course-id" />
+        <div class="form-group">
+          <label for="edit-course-name">課程名稱</label>
+          <input id="edit-course-name" name="course_name" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-course-desc">課程說明</label>
+          <input id="edit-course-desc" name="description" type="text" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="btn-sm" onclick="closeEditCourseModal()">取消</button>
+          <button type="submit" class="btn-primary">儲存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 編輯排課時段/教室 Modal -->
+  <div id="edit-schedule-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">編輯排課時段與教室</h3>
+      <form id="edit-schedule-form">
+        <input type="hidden" id="edit-sched-id" />
+        <div class="form-group">
+          <label for="edit-sched-space">教室 / 空間</label>
+          <select id="edit-sched-space" name="space_id" required></select>
+        </div>
+        <div class="form-group">
+          <label for="edit-sched-start">開始時間 (HH:MM)</label>
+          <input id="edit-sched-start" name="start_time" type="time" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-sched-end">結束時間 (HH:MM)</label>
+          <input id="edit-sched-end" name="end_time" type="time" required />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="btn-sm" onclick="closeEditScheduleModal()">取消</button>
+          <button type="submit" class="btn-primary">儲存調整</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 先引入共用 JS，再引入本模組自己的 JS -->
   <script src="/common/common.js"></script>
   <script>
     let currentUser = null;
     let currentWeekStart = getMonday(new Date());
+    let cachedSpaces = [];
+    let cachedCourses = [];
 
     function getMonday(d) {
       const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -383,33 +496,41 @@
     function applyRoleUI() {
       const role = currentUser?.role || "student";
       const courseCard = document.getElementById("course-create-card");
+      const courseListCard = document.getElementById("course-list-card");
       const schedCard = document.getElementById("schedule-create-card");
       const delegatedCard = document.getElementById("delegated-create-card");
+      const conflictPanelCard = document.getElementById("conflict-panel-card");
       const adminTeacherWrap = document.getElementById("admin-teacher-wrap");
       const adminStatusWrap = document.getElementById("admin-status-wrap");
       const hint = document.getElementById("calendar-hint");
 
       if (role === "student") {
         courseCard.style.display = "none";
+        courseListCard.style.display = "none";
         schedCard.style.display = "none";
         delegatedCard.style.display = "block";
+        conflictPanelCard.style.display = "none";
         adminTeacherWrap.style.display = "none";
         adminStatusWrap.style.display = "none";
         hint.textContent = "提示：學生目前可檢視已核定之正式排課，並可填寫左側表單代教師提出正式課程需求。";
       } else if (role === "teacher") {
         courseCard.style.display = "block";
+        courseListCard.style.display = "block";
         schedCard.style.display = "block";
         delegatedCard.style.display = "none";
+        conflictPanelCard.style.display = "block";
         adminTeacherWrap.style.display = "none";
         adminStatusWrap.style.display = "none";
-        hint.textContent = "提示：教師可拖曳自己的「提報中」排課卡片調整日期；已核定之正式排課僅可由管理員調整。";
+        hint.textContent = "提示：教師可拖曳自己的「提報中」排課卡片調整日期，或點「編輯時段/教室」修改時間與教室。";
       } else {
         courseCard.style.display = "block";
+        courseListCard.style.display = "block";
         schedCard.style.display = "block";
         delegatedCard.style.display = "block";
+        conflictPanelCard.style.display = "block";
         adminTeacherWrap.style.display = "block";
         adminStatusWrap.style.display = "block";
-        hint.textContent = "提示：管理員可拖曳排課卡片至同週不同日期欄位調整日期，並可核定排課或設定單週停課例外。";
+        hint.textContent = "提示：管理員可拖曳排課卡片調整日期、點擊「編輯時段/教室」修改時間空間，並檢視下方衝突清單。";
       }
     }
 
@@ -422,39 +543,125 @@
       return false;
     }
 
+    function canEditEvent(ev) {
+      if (!currentUser) return false;
+      if (currentUser.role === "admin") return true;
+      if (currentUser.role === "teacher") {
+        return ev.status === "pending" && Number(ev.teacher_id) === Number(currentUser.id);
+      }
+      return false;
+    }
+
     async function loadSpaces() {
       const sel = document.getElementById("sched-space-id");
+      const editSel = document.getElementById("edit-sched-space");
       sel.innerHTML = "";
+      editSel.innerHTML = "";
 
-      const fallbackSpaces = [
-        { id: 1, code: "空間 #1", name: "預設空間 1" },
-        { id: 2, code: "空間 #2", name: "預設空間 2" },
-      ];
+      let spaces = [];
+      try {
+        const res = await api("/api/space/classrooms?active_only=true");
+        spaces = Array.isArray(res) ? res : (res.data || []);
+      } catch (_) {}
 
-      fallbackSpaces.forEach(sp => {
-        const opt = document.createElement("option");
-        opt.value = sp.id;
-        opt.textContent = `${sp.code} - ${sp.name}`;
-        sel.appendChild(opt);
+      if (!spaces.length) {
+        spaces = [
+          { id: 1, code: "203", name: "203 教室" },
+          { id: 2, code: "204", name: "204 教室" },
+          { id: 3, code: "441", name: "441 教室" },
+          { id: 4, code: "443", name: "443 教室" },
+        ];
+      }
+
+      cachedSpaces = spaces;
+      spaces.forEach(sp => {
+        const label = `${sp.code || "#" + sp.id} - ${sp.name || ""}`.trim();
+        const opt1 = document.createElement("option");
+        opt1.value = sp.id;
+        opt1.textContent = label;
+        sel.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = sp.id;
+        opt2.textContent = label;
+        editSel.appendChild(opt2);
       });
     }
 
     async function loadCourses() {
       const sel = document.getElementById("sched-course-id");
+      const listWrap = document.getElementById("course-list-wrap");
       sel.innerHTML = "";
+      listWrap.innerHTML = "";
+
       if (currentUser?.role === "student") return;
       try {
         const data = await api("/api/course/courses");
         const courses = data.courses || [];
+        cachedCourses = courses;
+
+        if (!courses.length) {
+          listWrap.innerHTML = `<p style="color:#64748b;font-size:0.85rem;">目前尚無課程，請先於上方建立課程。</p>`;
+          return;
+        }
+
         courses.forEach(c => {
           const opt = document.createElement("option");
           opt.value = c.id;
           opt.textContent = `${c.course_name}（教師：${c.teacher_name || c.teacher_id}）`;
           sel.appendChild(opt);
+
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = `
+            <div><strong>${escapeHtml(c.course_name)}</strong> <span style="color:#64748b;">(#${c.id})</span></div>
+            <div style="color:#475569;">教師：${escapeHtml(c.teacher_name || String(c.teacher_id))}${c.description ? `｜${escapeHtml(c.description)}` : ""}</div>
+            <div class="ev-actions">
+              <button type="button" class="btn-sm" onclick="openEditCourseModal(${c.id})">編輯</button>
+              <button type="button" class="btn-sm btn-danger" onclick="deleteCourse(${c.id})">刪除</button>
+            </div>
+          `;
+          listWrap.appendChild(row);
         });
       } catch (err) {
         showBanner(err.message || "無法載入課程清單", true);
       }
+    }
+
+    function openEditCourseModal(courseId) {
+      const course = cachedCourses.find(c => Number(c.id) === Number(courseId));
+      if (!course) return;
+      document.getElementById("edit-course-id").value = course.id;
+      document.getElementById("edit-course-name").value = course.course_name || "";
+      document.getElementById("edit-course-desc").value = course.description || "";
+      document.getElementById("edit-course-modal").style.display = "flex";
+    }
+
+    function closeEditCourseModal() {
+      document.getElementById("edit-course-modal").style.display = "none";
+    }
+
+    async function deleteCourse(courseId) {
+      if (!confirm("確定要刪除此課程及其排課資料嗎？")) return;
+      try {
+        await api(`/api/course/courses/${courseId}`, { method: "DELETE" });
+        showBanner("已刪除課程");
+        await Promise.all([loadCourses(), loadWeekCalendar(), loadConflictList()]);
+      } catch (err) {
+        showBanner(err.message || "刪除課程失敗", true);
+      }
+    }
+
+    function openEditScheduleModal(schedId, spaceId, startTime, endTime) {
+      document.getElementById("edit-sched-id").value = schedId;
+      document.getElementById("edit-sched-space").value = String(spaceId);
+      document.getElementById("edit-sched-start").value = String(startTime).slice(0, 5);
+      document.getElementById("edit-sched-end").value = String(endTime).slice(0, 5);
+      document.getElementById("edit-schedule-modal").style.display = "flex";
+    }
+
+    function closeEditScheduleModal() {
+      document.getElementById("edit-schedule-modal").style.display = "none";
     }
 
     async function loadWeekCalendar() {
@@ -510,6 +717,7 @@
           if (!targetCell) return;
 
           const allowDrag = canDragEvent(ev);
+          const allowEdit = canEditEvent(ev);
           const card = document.createElement("div");
           card.className = `ev-item ${ev.status === "pending" ? "pending" : ""} ${ev.is_exception ? "exception" : ""} ${allowDrag ? "draggable-card" : ""}`;
           card.draggable = allowDrag;
@@ -524,6 +732,10 @@
           const statusLabel = ev.status === "approved" ? "正式" : "提報";
           let actionsHtml = "";
 
+          if (allowEdit) {
+            actionsHtml += `<button type="button" class="btn-sm" onclick="openEditScheduleModal(${ev.schedule_id}, ${ev.space_id}, '${escapeHtml(ev.start_time)}', '${escapeHtml(ev.end_time)}')">編輯時段/教室</button>`;
+          }
+
           if (currentUser && currentUser.role === "admin") {
             if (ev.status === "pending") {
               actionsHtml += `<button type="button" class="btn-sm" onclick="approveSchedule(${ev.schedule_id})">核定</button>`;
@@ -531,9 +743,9 @@
             if (ev.schedule_type === "weekly") {
               actionsHtml += `<button type="button" class="btn-sm" onclick="cancelSingleWeek(${ev.schedule_id}, '${ev.date}')">單週停課</button>`;
             }
-            actionsHtml += `<button type="button" class="btn-sm" onclick="deleteSchedule(${ev.schedule_id})">刪除</button>`;
+            actionsHtml += `<button type="button" class="btn-sm btn-danger" onclick="deleteSchedule(${ev.schedule_id})">刪除</button>`;
           } else if (currentUser && currentUser.role === "teacher" && ev.status === "pending" && Number(ev.teacher_id) === Number(currentUser.id)) {
-            actionsHtml += `<button type="button" class="btn-sm" onclick="deleteSchedule(${ev.schedule_id})">刪除</button>`;
+            actionsHtml += `<button type="button" class="btn-sm btn-danger" onclick="deleteSchedule(${ev.schedule_id})">刪除</button>`;
           }
 
           card.innerHTML = `
@@ -547,6 +759,39 @@
         });
       } catch (err) {
         showBanner(err.message || "載入排課行事曆失敗", true);
+      }
+    }
+
+    async function loadConflictList() {
+      const wrap = document.getElementById("conflict-list-wrap");
+      if (!wrap || !currentUser || currentUser.role === "student") return;
+      wrap.innerHTML = "";
+      try {
+        const data = await api("/api/course/conflicts");
+        const list = data.conflicts || [];
+        if (!list.length) {
+          wrap.innerHTML = `<p style="color:#15803d;font-size:0.85rem;">目前無任何時段衝突。</p>`;
+          return;
+        }
+        list.forEach(c => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const isHard = c.severity === "hard";
+          const badge = isHard
+            ? `<span class="badge badge-hard">正式占用衝突</span>`
+            : `<span class="badge badge-pending">待協調志願重疊 (pending)</span>`;
+
+          const a = c.item_a;
+          const b = c.item_b;
+          row.innerHTML = `
+            <div>${badge} <strong>${escapeHtml(c.date)}</strong>｜空間：<strong>${escapeHtml(c.space_code || String(c.space_id))}</strong></div>
+            <div>① ${escapeHtml(a.course_name)}（教師：${escapeHtml(a.teacher_name || "")}，${escapeHtml(a.start_time)}-${escapeHtml(a.end_time)}，狀態：${escapeHtml(a.status)}）</div>
+            <div>② ${escapeHtml(b.course_name)}（${b.teacher_name ? `人員：${escapeHtml(b.teacher_name)}，` : ""}${escapeHtml(b.start_time)}-${escapeHtml(b.end_time)}，狀態：${escapeHtml(b.status)}）</div>
+          `;
+          wrap.appendChild(row);
+        });
+      } catch (err) {
+        wrap.innerHTML = `<p style="color:#b91c1c;font-size:0.85rem;">${escapeHtml(err.message || "無法載入衝突清單")}</p>`;
       }
     }
 
@@ -566,7 +811,7 @@
           });
           showBanner(`已將排課調整至 ${targetDate}`);
         }
-        await loadWeekCalendar();
+        await Promise.all([loadWeekCalendar(), loadConflictList()]);
       } catch (err) {
         if (err.status === 409 || (err.message && err.message.includes("409"))) {
           showConflict(err.detail || err.message);
@@ -583,7 +828,7 @@
           status: "approved",
         });
         showBanner("已核定為正式排課");
-        await loadWeekCalendar();
+        await Promise.all([loadWeekCalendar(), loadConflictList()]);
       } catch (err) {
         if (err.status === 409 || (err.message && err.message.includes("409"))) {
           showConflict(err.detail || err.message);
@@ -601,7 +846,7 @@
           action: "cancel",
         });
         showBanner(`已設定 ${origDate} 單週停課`);
-        await loadWeekCalendar();
+        await Promise.all([loadWeekCalendar(), loadConflictList()]);
       } catch (err) {
         showBanner(err.message || "設定單週停課失敗", true);
       }
@@ -612,7 +857,7 @@
       try {
         await api(`/api/course/schedules/${schedId}`, { method: "DELETE" });
         showBanner("已刪除排課");
-        await loadWeekCalendar();
+        await Promise.all([loadWeekCalendar(), loadConflictList()]);
       } catch (err) {
         showBanner(err.message || "刪除失敗", true);
       }
@@ -630,16 +875,14 @@
         }
         list.forEach(item => {
           const div = document.createElement("div");
-          div.style.borderBottom = "1px solid #e2e8f0";
-          div.style.padding = "8px 0";
-          div.style.fontSize = "0.85rem";
+          div.className = "list-row";
 
           let btns = "";
           if (item.status === "pending" && currentUser && (currentUser.role === "admin" || (currentUser.role === "teacher" && Number(item.teacher_id) === Number(currentUser.id)))) {
             btns = `
               <div class="ev-actions">
                 <button type="button" class="btn-sm" onclick="decideDelegated(${item.id}, 'confirm')">確認成立排課</button>
-                <button type="button" class="btn-sm" onclick="decideDelegated(${item.id}, 'reject')">駁回</button>
+                <button type="button" class="btn-sm btn-danger" onclick="decideDelegated(${item.id}, 'reject')">駁回</button>
               </div>
             `;
           }
@@ -664,7 +907,7 @@
         if (spaceVal) data.space_id = spaceVal;
         await sendFormData(`/api/course/delegated-requests/${reqId}/decide`, "POST", data);
         showBanner(decision === "confirm" ? "已確認並轉為提報排課" : "已駁回代提申請");
-        await Promise.all([loadCourses(), loadWeekCalendar(), loadDelegatedRequests()]);
+        await Promise.all([loadCourses(), loadWeekCalendar(), loadConflictList(), loadDelegatedRequests()]);
       } catch (err) {
         showBanner(err.message || "處理代提申請失敗", true);
       }
@@ -708,6 +951,45 @@
       }
     });
 
+    document.getElementById("edit-course-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const courseId = document.getElementById("edit-course-id").value;
+      try {
+        await sendFormData(`/api/course/courses/${courseId}`, "PUT", {
+          course_name: document.getElementById("edit-course-name").value.trim(),
+          description: document.getElementById("edit-course-desc").value.trim(),
+        });
+        closeEditCourseModal();
+        showBanner("課程已更新");
+        await Promise.all([loadCourses(), loadWeekCalendar(), loadConflictList()]);
+      } catch (err) {
+        showBanner(err.message || "更新課程失敗", true);
+      }
+    });
+
+    document.getElementById("edit-schedule-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      showConflict(null);
+      const schedId = document.getElementById("edit-sched-id").value;
+      try {
+        await sendFormData(`/api/course/schedules/${schedId}`, "PUT", {
+          space_id: document.getElementById("edit-sched-space").value,
+          start_time: document.getElementById("edit-sched-start").value,
+          end_time: document.getElementById("edit-sched-end").value,
+        });
+        closeEditScheduleModal();
+        showBanner("排課時段與教室已更新");
+        await Promise.all([loadWeekCalendar(), loadConflictList()]);
+      } catch (err) {
+        if (err.status === 409 || (err.message && err.message.includes("409"))) {
+          closeEditScheduleModal();
+          showConflict(err.detail || err.message);
+        } else {
+          showBanner(err.message || "更新排課失敗", true);
+        }
+      }
+    });
+
     document.getElementById("schedule-form").addEventListener("submit", async e => {
       e.preventDefault();
       showConflict(null);
@@ -715,7 +997,7 @@
         const data = formToData(e.target);
         await sendFormData("/api/course/schedules", "POST", data);
         showBanner("排課送出成功");
-        await loadWeekCalendar();
+        await Promise.all([loadWeekCalendar(), loadConflictList()]);
       } catch (err) {
         if (err.status === 409 || (err.message && err.message.includes("409"))) {
           showConflict(err.detail || err.message);
@@ -773,7 +1055,13 @@
       document.getElementById("del-usage-date").value = todayStr;
       syncWeekdayFromDate(todayStr);
 
-      await Promise.all([loadSpaces(), loadCourses(), loadWeekCalendar(), loadDelegatedRequests()]);
+      await Promise.all([
+        loadSpaces(),
+        loadCourses(),
+        loadWeekCalendar(),
+        loadConflictList(),
+        loadDelegatedRequests(),
+      ]);
     })();
   </script>
 </body>
