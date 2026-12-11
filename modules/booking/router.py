@@ -20,13 +20,11 @@ from modules.booking.service import (
     fetch_bookings_with_items,
     get_item_availability,
     get_week_bounds,
-    has_table,
     is_space_active,
     list_active_spaces,
     parse_date,
     parse_items_json,
     parse_time,
-    sync_space_keys,
     validate_booking_datetime,
 )
 
@@ -51,29 +49,15 @@ def list_active_items(request: Request):
     user = check_login(request)
     with get_connection() as conn:
         ensure_active_user(conn, user["id"])
-        sync_space_keys(conn)
-        if has_table(conn, "space_details"):
-            rows = conn.execute(
-                """
-                SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, s.code AS space_code
-                FROM booking_items bi
-                LEFT JOIN spaces s ON s.id = bi.space_id
-                LEFT JOIN space_details sd ON sd.space_id = bi.space_id
-                WHERE bi.is_active = TRUE
-                  AND (bi.space_id IS NULL OR (COALESCE(sd.is_active, TRUE) = TRUE AND NOT COALESCE(sd.is_demo, FALSE)))
-                ORDER BY bi.item_type DESC, bi.id ASC
-                """
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                """
-                SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, s.code AS space_code
-                FROM booking_items bi
-                LEFT JOIN spaces s ON s.id = bi.space_id
-                WHERE bi.is_active = TRUE
-                ORDER BY bi.item_type DESC, bi.id ASC
-                """
-            ).fetchall()
+        rows = conn.execute(
+            """
+            SELECT bi.id, bi.name, bi.item_type, bi.space_id, bi.total_quantity, s.code AS space_code
+            FROM booking_items bi
+            LEFT JOIN spaces s ON s.id = bi.space_id
+            WHERE bi.is_active = TRUE
+            ORDER BY bi.item_type DESC, bi.id ASC
+            """
+        ).fetchall()
     return {"items": rows}
 
 

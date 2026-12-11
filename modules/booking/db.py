@@ -88,8 +88,11 @@ def create_tables():
 
 def insert_test_data():
     with get_connection() as conn:
-        # 1. 為現有教室建立對應鑰匙（若已存在則跳過）
-        spaces = conn.execute("SELECT id, code FROM spaces ORDER BY id").fetchall()
+        # 1. 僅為本系管理的預設教室（203、204、441、443）建立對應鑰匙，其餘教室鑰匙由管理員於物品管理介面自行新增
+        spaces = conn.execute(
+            "SELECT id, code FROM spaces WHERE code = ANY(%s) ORDER BY id",
+            (["203", "204", "441", "443"],),
+        ).fetchall()
         for space in spaces:
             key_name = f"{space['code']} 教室鑰匙"
             conn.execute(
