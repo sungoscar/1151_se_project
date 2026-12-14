@@ -110,12 +110,144 @@ def parse_items_json(items_json: str) -> list[dict]:
     return [{"item_id": k, "qty": v} for k, v in sorted(merged.items())]
 
 
-def check_course_conflicts(conn, space_id: int, usage_date: date, start_time: time, end_time: time) -> list[dict]:
-    """預留與 Course 模組正式排課的衝突檢查（待 core/availability.py 整合）。"""
-    reg = conn.execute("SELECT to_regclass('public.course_schedules') AS tbl").fetchone()
-    if not reg or not reg["tbl"]:
+def _to_date(val) -> date | None:
+    if val is None:
+        return None
+    if isinstance(val, date):
+        return val
+    return date.fromisoformat(str(val)[:10])
+
+
+def get_approved_course_occurrences(
+    conn,
+    start_date: date,
+    end_date: date,
+    space_id: int | None = None,
+) -> list[dict]:
+    """展開 Course 模組中已正式排定（status='approved'）的單次／每週課程與單週例外。"""
+    if not has_table(conn, "course_schedules") or not has_table(conn, "course_courses"):
         return []
-    return []
+
+    rows = conn.execute(
+        """
+        SELECT cs.id, cs.course_id, cs.space_id, cs.schedule_type,
+               cs.usage_date, cs.start_date, cs.end_date, cs.weekday,
+               cs.start_time, cs.end_time, cs.status,
+               cc.course_name, u.name AS teacher_name
+        FROM course_schedules cs
+        JOIN course_courses cc ON cc.id = cs.course_id
+        JOIN users u ON u.id = cc.teacher_id
+        WHERE cs.status = 'approved'
+        """
+    ).fetchall()
+
+    if not rows:
+        return []
+
+    exc_by_sched_date: dict[tuple[int, str], list[dict]] = {}
+    if has_table(conn, "course_schedule_exceptions"):
+        exc_rows = conn.execute("SELECT * FROM course_schedule_exceptions").fetchall()
+        for ex in exc_rows:
+            orig_d = _to_date(ex["original_date"])
+            if orig_d:
+                exc_by_sched_date.setdefault((ex["schedule_id"], orig_d.isoformat()), []).append(ex)
+
+    occurrences: list[dict] = []
+    for sc in rows:
+        sched_id = sc["id"]
+        base_space_id = sc["space_id"]
+        base_start = str(sc["start_time"])[:5]
+        base_end = str(sc["end_time"])[:5]
+        raw_dates: list[date] = []
+
+        if sc["schedule_type"] == "single":
+            d = _to_date(sc.get("usage_date"))
+            if d:
+                raw_dates.append(d)
+        elif sc["schedule_type"] == "weekly":
+            s_d = _to_date(sc.get("start_date"))
+            e_d = _to_date(sc.get("end_date"))
+            if s_d and e_d and sc.get("weekday"):
+                target_wd = int(sc["weekday"])
+                cur = s_d
+                while cur <= e_d:
+                    if cur.isoweekday() == target_wd:
+                        raw_dates.append(cur)
+                    cur += timedelta(days=1)
+
+        for d in raw_dates:
+            d_iso = d.isoformat()
+            matched_exs = exc_by_sched_date.get((sched_id, d_iso), [])
+            if not matched_exs:
+                eff_date = d
+                eff_space_id = base_space_id
+                eff_start = base_start
+                eff_end = base_end
+                if start_date <= eff_date <= end_date and (space_id is None or eff_space_id == space_id):
+                    occurrences.append({
+                        "source": "course",
+                        "id": sched_id,
+                        "space_id": eff_space_id,
+                        "usage_date": eff_date.isoformat(),
+                        "start_time": eff_start,
+                        "end_time": eff_end,
+                        "status": "course_approved",
+                        "course_name": sc["course_name"],
+                        "teacher_name": sc["teacher_name"],
+                        "applicant_name": f"{sc['teacher_name']}（正式課程）",
+                        "purpose_type": "course",
+                        "purpose_detail": f"課程：{sc['course_name']}",
+                        "is_exception": False,
+                    })
+                continue
+
+            for ex in matched_exs:
+                if ex["action"] == "cancel":
+                    continue
+                if ex["action"] == "move":
+                    new_d = _to_date(ex.get("new_date"))
+                    if not new_d:
+                        continue
+                    eff_space_id = ex["new_space_id"] or base_space_id
+                    eff_start = str(ex["new_start_time"])[:5] if ex.get("new_start_time") else base_start
+                    eff_end = str(ex["new_end_time"])[:5] if ex.get("new_end_time") else base_end
+                    if start_date <= new_d <= end_date and (space_id is None or eff_space_id == space_id):
+                        occurrences.append({
+                            "source": "course",
+                            "id": sched_id,
+                            "space_id": eff_space_id,
+                            "usage_date": new_d.isoformat(),
+                            "start_time": eff_start,
+                            "end_time": eff_end,
+                            "status": "course_approved",
+                            "course_name": sc["course_name"],
+                            "teacher_name": sc["teacher_name"],
+                            "applicant_name": f"{sc['teacher_name']}（調課）",
+                            "purpose_type": "course",
+                            "purpose_detail": f"課程：{sc['course_name']}",
+                            "is_exception": True,
+                        })
+
+    return occurrences
+
+
+def check_course_conflicts(conn, space_id: int, usage_date: date, start_time: time, end_time: time) -> list[dict]:
+    """檢查指定教室與時段是否與 Course 模組已正式排定之課程（含單週例外）衝突。"""
+    occurrences = get_approved_course_occurrences(conn, usage_date, usage_date, space_id=space_id)
+    conflicts = []
+    for occ in occurrences:
+        occ_start = parse_time(occ["start_time"])
+        occ_end = parse_time(occ["end_time"])
+        if occ_start < end_time and start_time < occ_end:
+            conflicts.append({
+                "source": "course",
+                "id": occ["id"],
+                "status": "approved",
+                "start_time": occ["start_time"],
+                "end_time": occ["end_time"],
+                "title": f"正式課程：{occ['course_name']}（{occ['teacher_name']}）",
+            })
+    return conflicts
 
 
 def check_space_conflicts(

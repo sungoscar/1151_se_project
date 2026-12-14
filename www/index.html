@@ -3,32 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管院空間管理系統</title>
-    <link rel="stylesheet" href="/common/common.css">
-    <link rel="stylesheet" href="/index.css">
+    <meta name="description" content="資訊管理學系管院空間管理系統，整合教室查詢、空間與設備預約借用及課程排課。">
+    <title>管院空間管理系統｜資訊管理學系</title>
+    <link rel="stylesheet" href="/common/common.css?v=5">
+    <link rel="stylesheet" href="/index.css?v=3">
 </head>
 <body>
-    <main class="container">
-        <section class="welcome">
-            <h1>管院空間管理系統</h1>
-            <p id="welcome-text" class="text-muted">查詢管院空間、預約借用教室與物品、登記排課。</p>
+    <main class="container home-shell">
+        <section class="welcome hero-banner">
+            <div class="hero-content">
+                <p class="dept-label">資訊管理學系｜空間與教學資源平台</p>
+                <h1>管院空間管理系統</h1>
+                <p id="welcome-text" class="hero-subtitle">整合管院教室資訊查詢、資管系空間與公用設備預約借用，以及教師課程排課。</p>
+            </div>
+            <div class="hero-guide">
+                <div class="guide-item">
+                    <span class="guide-step">01</span>
+                    <span>訪客可直接查詢教室位置與 360° 全景</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-step">02</span>
+                    <span>登入後可預約系上教室、鑰匙與投影設備</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-step">03</span>
+                    <span>教師與管理員可於排課模組協調每週課表</span>
+                </div>
+            </div>
         </section>
 
-        <section class="module-list">
+        <section class="module-list" aria-label="系統主要功能模組">
             <a class="card module-card" href="/space/">
+                <div class="module-card-top">
+                    <span class="module-badge badge-public">免登入瀏覽</span>
+                </div>
                 <h2>空間查詢</h2>
-                <p>瀏覽管院教室資訊、360 全景照片與平面圖。</p>
-                <span class="text-muted">免登入</span>
+                <p>瀏覽管院各樓層教室基本資料、容納人數、設備清單、平面圖定位與 360° 全景照片。</p>
+                <span class="module-action">前往查詢教室</span>
             </a>
+
             <a class="card module-card" href="/booking/">
-                <h2>空間/物品預約借用</h2>
-                <p>查看教室每週借用狀況，預約借用教室與物品。</p>
-                <span class="text-muted">瀏覽免登入，借用需登入</span>
+                <div class="module-card-top">
+                    <span class="module-badge badge-member">需登入使用</span>
+                </div>
+                <h2>空間／物品預約借用</h2>
+                <p>以日視圖與週視圖檢視教室空檔，長按拖移時段即可預約資管系教室、鑰匙與公用設備。</p>
+                <span class="module-action">前往預約借用</span>
             </a>
+
             <a class="card module-card" href="/course/">
-                <h2>排課</h2>
-                <p>老師登記排課時段，檢視每週排課狀態。</p>
-                <span class="text-muted">需登入</span>
+                <div class="module-card-top">
+                    <span class="module-badge badge-member">教師與管理員</span>
+                </div>
+                <h2>志願排課</h2>
+                <p>登記單次或每週固定課程時段、管理員拖曳調課與檢視時間衝突清單，與借用時段同步。</p>
+                <span class="module-action">前往課程排課</span>
             </a>
         </section>
     </main>

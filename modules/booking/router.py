@@ -18,6 +18,7 @@ from modules.booking.service import (
     check_space_conflicts,
     ensure_active_user,
     fetch_bookings_with_items,
+    get_approved_course_occurrences,
     get_item_availability,
     get_week_bounds,
     is_department_space,
@@ -107,6 +108,8 @@ def get_weekly_schedule(
             params=(space_id, start_date, end_date),
             order_sql="ORDER BY br.usage_date ASC, br.start_time ASC, br.created_at ASC",
         )
+        course_events = get_approved_course_occurrences(conn, start_date, end_date, space_id=space_id)
+        bookings.extend(course_events)
 
     days = [
         (start_date + timedelta(days=i)).isoformat()
@@ -146,6 +149,8 @@ def get_daily_schedule(
             params=(target_date,),
             order_sql="ORDER BY br.space_id ASC, br.start_time ASC, br.created_at ASC",
         )
+        course_events = get_approved_course_occurrences(conn, target_date, target_date)
+        bookings.extend(course_events)
 
     return {
         "usage_date": target_date.isoformat(),

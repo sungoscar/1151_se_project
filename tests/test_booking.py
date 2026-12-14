@@ -13,6 +13,7 @@ from fastapi import HTTPException
 
 from modules.booking import router as booking_router
 from modules.booking.service import (
+    check_course_conflicts,
     now_taipei,
     parse_items_json,
     validate_booking_datetime,
@@ -67,6 +68,76 @@ class TestBookingServiceValidation(unittest.TestCase):
         with self.assertRaises(HTTPException) as ctx:
             parse_items_json('[{"item_id": 1, "qty": 0}]')
         self.assertEqual(ctx.exception.status_code, 400)
+
+    def test_check_course_conflicts_with_weekly_and_exceptions(self):
+        mock_conn = MagicMock()
+        # has_table checks: course_schedules, course_courses, course_schedule_exceptions
+        mock_conn.execute.return_value.fetchone.side_effect = [
+            {"tbl": "course_schedules"},
+            {"tbl": "course_courses"},
+            {"tbl": "course_schedule_exceptions"},
+            {"tbl": "course_schedules"},
+            {"tbl": "course_courses"},
+            {"tbl": "course_schedule_exceptions"},
+            {"tbl": "course_schedules"},
+            {"tbl": "course_courses"},
+            {"tbl": "course_schedule_exceptions"},
+        ]
+        weekly_sched = {
+            "id": 10,
+            "course_id": 1,
+            "space_id": 5,
+            "schedule_type": "weekly",
+            "usage_date": None,
+            "start_date": date(2026, 12, 1),
+            "end_date": date(2026, 12, 31),
+            "weekday": 2,  # 週二: 12/1, 12/8, 12/15, 12/22, 12/29
+            "start_time": "09:10",
+            "end_time": "12:00",
+            "status": "approved",
+            "course_name": "軟體工程",
+            "teacher_name": "王老師",
+        }
+        exceptions = [
+            # 12/15 單週取消 -> 釋放占用
+            {
+                "schedule_id": 10,
+                "original_date": date(2026, 12, 15),
+                "action": "cancel",
+                "new_date": None,
+                "new_space_id": None,
+                "new_start_time": None,
+                "new_end_time": None,
+            },
+            # 12/22 調課至 12/23 14:00-16:00
+            {
+                "schedule_id": 10,
+                "original_date": date(2026, 12, 22),
+                "action": "move",
+                "new_date": date(2026, 12, 23),
+                "new_space_id": 5,
+                "new_start_time": "14:00",
+                "new_end_time": "16:00",
+            },
+        ]
+        mock_conn.execute.return_value.fetchall.side_effect = [
+            [weekly_sched], exceptions,
+            [weekly_sched], exceptions,
+            [weekly_sched], exceptions,
+        ]
+
+        # 12/08 正常週二 10:00-11:00 -> 衝突
+        c1 = check_course_conflicts(mock_conn, 5, date(2026, 12, 8), time(10, 0), time(11, 0))
+        self.assertEqual(len(c1), 1)
+        self.assertEqual(c1[0]["source"], "course")
+
+        # 12/15 單週取消 -> 無衝突
+        c2 = check_course_conflicts(mock_conn, 5, date(2026, 12, 15), time(10, 0), time(11, 0))
+        self.assertEqual(c2, [])
+
+        # 12/23 調課後新時段 15:00-16:00 -> 衝突
+        c3 = check_course_conflicts(mock_conn, 5, date(2026, 12, 23), time(15, 0), time(16, 0))
+        self.assertEqual(len(c3), 1)
 
 
 class TestBookingRouterPermissions(unittest.TestCase):

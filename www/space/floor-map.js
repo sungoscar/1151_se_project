@@ -67,6 +67,13 @@ function createFloorMap(host, floor, edition, onSelect) {
     const frame = el('div', undefined, 'map-frame loading');
     const image = el('img');
     const zoomLabel = el('output', '100%', 'map-zoom-label');
+    const zoomSlider = el('input', undefined, 'map-zoom-slider');
+    zoomSlider.type = 'range';
+    zoomSlider.min = '100';
+    zoomSlider.max = '400';
+    zoomSlider.step = '10';
+    zoomSlider.value = '100';
+    zoomSlider.setAttribute('aria-label', '平面圖縮放比例');
     const defaultFeedback = '滑鼠移入或以鍵盤選取空間可查看名稱。';
     const feedback = el('p', defaultFeedback, 'map-hover-label');
     const overlay = svgElement('svg', { class: 'map-overlay', role: 'group', 'aria-label': '樓層空間互動區域' });
@@ -93,8 +100,10 @@ function createFloorMap(host, floor, edition, onSelect) {
     };
     function setZoom(value) {
         zoom = Math.min(4, Math.max(1, value));
-        frame.style.width = `${zoom * 100}%`;
-        zoomLabel.value = `${zoom * 100}%`;
+        const percent = Math.round(zoom * 100);
+        frame.style.width = `${percent}%`;
+        zoomLabel.value = `${percent}%`;
+        zoomSlider.value = String(percent);
         viewport.classList.toggle('zoomed', zoom > 1);
     }
     function place(x, y) {
@@ -106,8 +115,14 @@ function createFloorMap(host, floor, edition, onSelect) {
         setZoom(zoom + step);
         if (before) place(before.x, before.y);
     }
+    zoomSlider.addEventListener('input', () => {
+        const before = position();
+        setZoom(Number(zoomSlider.value) / 100);
+        if (before) place(before.x, before.y);
+    });
     toolbar.append(button('＋ 放大', () => changeZoom(.5)), button('－ 縮小', () => changeZoom(-.5)),
-        button('恢復比例', () => { setZoom(1); viewport.scrollTo(0, 0); }), zoomLabel,
+        zoomSlider, zoomLabel,
+        button('恢復比例', () => { setZoom(1); viewport.scrollTo(0, 0); }),
         externalLink(floor.is_demo ? '開啟示意原圖' : '開啟官方原圖', source, 'btn btn-secondary btn-small'),
         sourceNote(floor.source, floor.is_demo));
     bindMapPan(viewport, (target) => onSelect(roomsByTarget.get(target)));

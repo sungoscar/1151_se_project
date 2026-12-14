@@ -10,6 +10,7 @@ const BOOKING_STATUS_NAMES = {
     cancelled: "已取消",
     checked_out: "已借出",
     returned: "已歸還",
+    course_approved: "正式排課",
 };
 
 const PURPOSE_TYPE_NAMES = {
@@ -428,7 +429,7 @@ function renderTimeGrid(columns, bookingsByCol) {
     }
     container.appendChild(timeCol);
 
-    const slotHeight = 28;
+    const slotHeight = 34;
     const baseMinutes = 8 * 60;
     const dragState = {
         active: false,

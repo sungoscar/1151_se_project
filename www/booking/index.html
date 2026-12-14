@@ -3,53 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>空間/物品預約借用｜管院空間管理系統</title>
-    <link rel="stylesheet" href="/common/common.css">
-    <link rel="stylesheet" href="/booking/booking.css">
+    <meta name="description" content="資訊管理學系空間與設備預約借用系統，提供教室週曆與日曆即時查詢、線上申請、審核與領用歸還管理。">
+    <title>空間／物品預約借用｜資管系空間管理系統</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/common/common.css?v=5">
+    <link rel="stylesheet" href="/booking/booking.css?v=5">
 </head>
-<body>
-    <main class="container">
-        <h1>空間/物品預約借用</h1>
-        <div id="global-message"></div>
+<body class="booking-app">
+    <main class="container booking-shell">
+        <!-- 頁面標頭與快速上手步驟 -->
+        <header class="page-head">
+            <div class="page-head-main">
+                <h1>空間／物品預約借用</h1>
+                <p class="page-subtitle">資訊管理學系教室（203、204、441、443）與公用設備線上預約平台；全院教室皆可即時查詢空檔。</p>
+            </div>
+            <ol class="quick-steps" aria-label="預約操作三步驟">
+                <li class="step-plate">
+                    <span class="step-num num">01</span>
+                    <span class="step-text">切換教室或日期查看空檔</span>
+                </li>
+                <li class="step-plate">
+                    <span class="step-num num">02</span>
+                    <span class="step-text">長按拖移空白時段帶入表單</span>
+                </li>
+                <li class="step-plate">
+                    <span class="step-num num">03</span>
+                    <span class="step-text">確認鑰匙與物品後送出審核</span>
+                </li>
+            </ol>
+        </header>
+
+        <div id="global-message" role="status" aria-live="polite"></div>
 
         <!-- 分頁導覽 -->
-        <div class="tabs" id="booking-tabs">
-            <button type="button" class="tab-btn active" data-tab="tab-calendar">週曆與預約借用</button>
+        <nav class="tabs" id="booking-tabs" aria-label="預約系統功能分頁">
+            <button type="button" class="tab-btn active" data-tab="tab-calendar">時刻表與預約申請</button>
             <button type="button" class="tab-btn" data-tab="tab-my">我的借用紀錄</button>
             <button type="button" class="tab-btn hidden" id="tab-btn-admin" data-tab="tab-admin">管理員審核與領用歸還</button>
             <button type="button" class="tab-btn hidden" id="tab-btn-items" data-tab="tab-items">物品庫存管理</button>
-        </div>
+        </nav>
 
-        <!-- 分頁 1：週曆與預約借用 -->
+        <!-- 分頁 1：時刻表與預約申請 -->
         <section id="tab-calendar" class="tab-panel">
-            <div class="card">
+            <div class="panel">
                 <div class="calendar-toolbar">
                     <div class="toolbar-group">
-                        <button type="button" class="btn btn-secondary btn-small" id="btn-prev-period">←</button>
-                        <button type="button" class="btn btn-secondary btn-small" id="btn-today-period">今天</button>
-                        <button type="button" class="btn btn-secondary btn-small" id="btn-next-period">→</button>
-                        <span id="period-range-label" class="week-label"></span>
+                        <div class="btn-group" role="group" aria-label="期間切換">
+                            <button type="button" class="btn btn-secondary btn-small" id="btn-prev-period" aria-label="上一個區間">上一頁</button>
+                            <button type="button" class="btn btn-secondary btn-small" id="btn-today-period">今天</button>
+                            <button type="button" class="btn btn-secondary btn-small" id="btn-next-period" aria-label="下一個區間">下一頁</button>
+                        </div>
+                        <span id="period-range-label" class="week-label num"></span>
                     </div>
+
                     <div class="toolbar-group" id="calendar-space-group">
-                        <label for="calendar-space-select">教室：</label>
-                        <select id="calendar-space-select"></select>
-                        <a id="btn-view-space-detail" class="btn btn-secondary btn-small" href="/space/">查看教室詳情（平面圖／360°）</a>
+                        <label for="calendar-space-select" class="toolbar-label">教室</label>
+                        <select id="calendar-space-select" class="toolbar-select"></select>
+                        <a id="btn-view-space-detail" class="btn btn-secondary btn-small" href="/space/">教室平面圖與 360°</a>
                     </div>
-                    <div class="view-switch">
+
+                    <div class="view-switch" role="group" aria-label="檢視模式">
                         <button type="button" class="view-btn" id="btn-view-day" data-view="day">日視圖（全部教室）</button>
                         <button type="button" class="view-btn active" id="btn-view-week" data-view="week">週視圖（單一教室）</button>
                     </div>
                 </div>
 
                 <div class="legend-row">
-                    <span class="legend-item"><span class="legend-box status-approved"></span>已核准（正式占用）</span>
-                    <span class="legend-item"><span class="legend-box status-checked_out"></span>已借出（使用中）</span>
-                    <span class="legend-item"><span class="legend-box status-pending"></span>待審核（尚未占用，可申請）</span>
-                    <span class="text-muted">（長按並拖移空白時段可選取時間區間，放開後自動帶入下方表單）</span>
+                    <span class="legend-item"><span class="legend-box status-approved"></span>已核准占用</span>
+                    <span class="legend-item"><span class="legend-box status-checked_out"></span>已借出使用中</span>
+                    <span class="legend-item"><span class="legend-box status-course_approved"></span>正式排課占用</span>
+                    <span class="legend-item"><span class="legend-box status-pending"></span>待審核（可重複申請）</span>
+                    <span class="legend-tip">操作提示：在本系教室空白格長按並向下拖移，即可選取起訖時段。</span>
                 </div>
 
                 <div class="calendar-layout">
-                    <aside class="mini-cal-sidebar">
+                    <aside class="mini-cal-sidebar" aria-label="日期快速選擇">
                         <div class="mini-cal-card" id="mini-cal-current"></div>
                         <div class="mini-cal-card" id="mini-cal-next"></div>
                     </aside>
@@ -60,70 +90,73 @@
             </div>
 
             <!-- 預約申請表單 -->
-            <div class="card" id="booking-form-card">
-                <h2>新增借用申請</h2>
-                <div id="form-message"></div>
+            <div class="panel" id="booking-form-card">
+                <div class="section-header">
+                    <div>
+                        <h2>新增借用申請</h2>
+                        <p class="section-desc">資管系教室（203、204、441、443）線上審核；開放預約時段為 08:00 至 22:00（半小時為單位）。</p>
+                    </div>
+                </div>
+                <div id="form-message" role="status" aria-live="polite"></div>
 
                 <form id="booking-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>借用模式</label>
-                            <div class="radio-group">
-                                <label class="radio-option">
-                                    <input type="radio" name="request_type" value="space_and_items" checked>
-                                    借用教室（含鑰匙與物品）
-                                </label>
-                                <label class="radio-option">
-                                    <input type="radio" name="request_type" value="items_only">
-                                    僅借用物品/鑰匙（不佔用教室，如回教室取物）
-                                </label>
-                            </div>
+                    <div class="form-group">
+                        <label>借用模式</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="request_type" value="space_and_items" checked>
+                                <span>借用教室（含對應鑰匙與設備）</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="request_type" value="items_only">
+                                <span>僅借用物品／鑰匙（不佔用教室，如回教室取物或單借設備）</span>
+                            </label>
                         </div>
                     </div>
 
-                    <div class="form-row form-grid-2">
+                    <div class="form-grid-2">
                         <div class="form-group" id="form-space-group">
-                            <label for="form-space-id">借用教室</label>
+                            <label for="form-space-id">借用教室（資管系管轄）</label>
                             <select id="form-space-id" name="space_id"></select>
                         </div>
 
                         <div class="form-group">
                             <label for="form-purpose-type">用途類型</label>
                             <select id="form-purpose-type" name="purpose_type" required>
-                                <option value="meeting">會議 / 小組討論</option>
-                                <option value="lecture">講座 / 活動</option>
+                                <option value="meeting">會議／小組討論</option>
+                                <option value="lecture">講座／活動</option>
                                 <option value="seminar">研討會</option>
-                                <option value="item_only">僅借用物品 / 鑰匙</option>
+                                <option value="item_only">僅借用物品／鑰匙</option>
                                 <option value="other">其他非課程用途</option>
-                                <option value="course_redirect">正式授課 / 補課 / 整學期課程（請走排課系統）</option>
+                                <option value="course_redirect">正式授課／補課／整學期課程（請至排課系統）</option>
                             </select>
                         </div>
                     </div>
 
                     <div id="course-redirect-notice" class="message message-info hidden">
-                        正式授課、補課或整學期課程需求不在 Booking 建立一般借用，請前往
-                        <a href="/course/"><strong>志願排課模組</strong></a> 提交需求。
+                        正式授課、補課或整學期固定課程不在本頁建立一般借用，請前往
+                        <a href="/course/"><strong>志願排課模組</strong></a> 提交排課需求。
                     </div>
 
-                    <div class="form-row form-grid-3">
+                    <div class="form-grid-3">
                         <div class="form-group">
                             <label for="form-usage-date">使用日期</label>
                             <input type="date" id="form-usage-date" name="usage_date" required>
                         </div>
                         <div class="form-group">
-                            <label for="form-start-time">開始時間（08:00–22:00）</label>
+                            <label for="form-start-time">開始時間</label>
                             <select id="form-start-time" name="start_time" required></select>
                         </div>
                         <div class="form-group">
-                            <label for="form-end-time">結束時間（08:00–22:00）</label>
+                            <label for="form-end-time">結束時間</label>
                             <select id="form-end-time" name="end_time" required></select>
                         </div>
                     </div>
 
-                    <div class="form-row form-grid-2">
+                    <div class="form-grid-2">
                         <div class="form-group">
                             <label for="form-purpose-detail">實際用途說明（選填）</label>
-                            <input type="text" id="form-purpose-detail" name="purpose_detail" placeholder="例如：專題小組討論、回教室取回遺留物品">
+                            <input type="text" id="form-purpose-detail" name="purpose_detail" placeholder="例如：專題討論、回教室取回遺留物品">
                         </div>
                         <div class="form-group">
                             <label for="form-delegated-teacher">委託教師（選填，代教師申請時填寫）</label>
@@ -134,20 +167,25 @@
                     </div>
 
                     <div class="form-group">
-                        <label>借用物品與鑰匙（依選定時段顯示參考剩餘量）</label>
+                        <label>借用物品與鑰匙（依所選日期時段即時顯示剩餘數量）</label>
                         <div id="form-items-list" class="items-checklist"></div>
                     </div>
 
-                    <button type="submit" class="btn" id="btn-submit-booking">送出借用申請</button>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btn-submit-booking">送出借用申請</button>
+                    </div>
                 </form>
             </div>
         </section>
 
         <!-- 分頁 2：我的借用紀錄 -->
         <section id="tab-my" class="tab-panel hidden">
-            <div class="card">
+            <div class="panel">
                 <div class="section-header">
-                    <h2>我的借用紀錄</h2>
+                    <div>
+                        <h2>我的借用紀錄</h2>
+                        <p class="section-desc">待審核申請可自行取消；已核准案件如需異動請洽資管系辦管理員。</p>
+                    </div>
                     <button type="button" class="btn btn-secondary btn-small" id="btn-refresh-my">重新整理</button>
                 </div>
                 <div class="table-wrap">
@@ -155,12 +193,12 @@
                         <thead>
                             <tr>
                                 <th>編號</th>
-                                <th>類型 / 教室</th>
+                                <th>類型／教室</th>
                                 <th>使用日期與時段</th>
                                 <th>用途</th>
                                 <th>借用物品</th>
                                 <th>狀態</th>
-                                <th>審核意見 / 備註</th>
+                                <th>審核意見／備註</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
@@ -172,13 +210,16 @@
 
         <!-- 分頁 3：管理員審核與領用歸還 -->
         <section id="tab-admin" class="tab-panel hidden">
-            <div class="card">
+            <div class="panel">
                 <div class="section-header">
-                    <h2>管理員審核與領用歸還</h2>
+                    <div>
+                        <h2>管理員審核與領用歸還</h2>
+                        <p class="section-desc">待審核申請依送出時間先後排列；核准時自動鎖定教室與物品庫存避免超借。</p>
+                    </div>
                     <div class="toolbar-group">
-                        <select id="admin-filter-status">
+                        <select id="admin-filter-status" class="toolbar-select" aria-label="篩選審核狀態">
                             <option value="">全部狀態</option>
-                            <option value="pending" selected>待審核（依送出時間先後）</option>
+                            <option value="pending" selected>待審核（依送出時間）</option>
                             <option value="approved">已核准（待領用）</option>
                             <option value="checked_out">已借出（待歸還）</option>
                             <option value="returned">已歸還</option>
@@ -188,14 +229,14 @@
                         <button type="button" class="btn btn-secondary btn-small" id="btn-refresh-admin">重新整理</button>
                     </div>
                 </div>
-                <div id="admin-message"></div>
+                <div id="admin-message" role="status" aria-live="polite"></div>
                 <div class="table-wrap">
                     <table class="table" id="admin-requests-table">
                         <thead>
                             <tr>
-                                <th>編號 / 送出時間</th>
+                                <th>編號／送出時間</th>
                                 <th>申請人</th>
-                                <th>教室 / 類型</th>
+                                <th>教室／類型</th>
                                 <th>使用日期與時段</th>
                                 <th>用途</th>
                                 <th>借用物品</th>
@@ -211,9 +252,14 @@
 
         <!-- 分頁 4：物品庫存管理 -->
         <section id="tab-items" class="tab-panel hidden">
-            <div class="card">
-                <h2>新增借用物品 / 鑰匙</h2>
-                <div id="item-message"></div>
+            <div class="panel">
+                <div class="section-header">
+                    <div>
+                        <h2>新增借用物品／鑰匙</h2>
+                        <p class="section-desc">建立本系公用設備或教室鑰匙並設定總量。</p>
+                    </div>
+                </div>
+                <div id="item-message" role="status" aria-live="polite"></div>
                 <form id="create-item-form" class="form-grid-4">
                     <div class="form-group">
                         <label for="new-item-name">物品名稱</label>
@@ -237,13 +283,15 @@
                         <input type="number" id="new-item-qty" min="0" value="1" required>
                     </div>
                     <div class="form-group form-action-end">
-                        <button type="submit" class="btn">新增物品</button>
+                        <button type="submit" class="btn btn-primary">新增物品</button>
                     </div>
                 </form>
             </div>
 
-            <div class="card">
-                <h2>現有物品清單</h2>
+            <div class="panel">
+                <div class="section-header">
+                    <h2>現有物品清單</h2>
+                </div>
                 <div class="table-wrap">
                     <table class="table" id="admin-items-table">
                         <thead>
@@ -254,7 +302,7 @@
                                 <th>關聯教室</th>
                                 <th>總量</th>
                                 <th>狀態</th>
-                                <th>儲存</th>
+                                <th>操作</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -265,31 +313,31 @@
     </main>
 
     <!-- 領用 / 歸還彈窗 -->
-    <div id="handover-modal" class="modal-backdrop hidden">
+    <div id="handover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="handover-modal-title">
         <div class="modal-card">
-            <h3 id="handover-modal-title">登記領用 / 歸還</h3>
-            <div id="handover-modal-info" class="text-muted"></div>
+            <h3 id="handover-modal-title">登記領用／歸還</h3>
+            <p id="handover-modal-info" class="modal-subtitle"></p>
             <div id="handover-items-list" class="handover-items"></div>
             <div id="handover-return-extra" class="hidden">
                 <div class="form-group">
                     <label class="checkbox-inline">
                         <input type="checkbox" id="handover-has-issue">
-                        標記異常（未歸還、損壞或數量不符）
+                        <span>標記異常（未歸還、損壞或數量不符）</span>
                     </label>
                 </div>
                 <div class="form-group">
-                    <label for="handover-issue-note">異常備註</label>
-                    <input type="text" id="handover-issue-note" placeholder="選填，說明異常狀況">
+                    <label for="handover-issue-note">異常備註（選填）</label>
+                    <input type="text" id="handover-issue-note" placeholder="說明異常狀況">
                 </div>
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="handover-cancel-btn">關閉</button>
-                <button type="button" class="btn" id="handover-confirm-btn">確認</button>
+                <button type="button" class="btn btn-primary" id="handover-confirm-btn">確認送出</button>
             </div>
         </div>
     </div>
 
     <script src="/common/common.js"></script>
-    <script src="/booking/booking.js"></script>
+    <script src="/booking/booking.js?v=2"></script>
 </body>
 </html>

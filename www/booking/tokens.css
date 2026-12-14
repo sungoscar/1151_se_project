@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.9375rem; --text-sm: 1.0625rem; --text-md: 1.125rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.875rem; --text-3xl: 2.15rem;
+  --text-display-s: 1.5rem; --text-display: 1.875rem; --text-section: 1.35rem; --text-title: 1.15rem; --text-lead: 1.0625rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  /* University Department Soft Slate & Academic Navy Palette (OKLCH) */
+  --color-paper: oklch(97% 0.005 250);
+  --color-paper-2: oklch(93.5% 0.008 250);
+  --color-paper-3: oklch(99.8% 0.002 250);
+  --color-ink: oklch(23% 0.018 258);
+  --color-ink-2: oklch(36% 0.016 258);
+  --color-muted: oklch(50% 0.016 255);
+  --color-rule: oklch(88% 0.01 250);
+  --color-rule-strong: oklch(78% 0.014 250);
+  --color-ink-rule: oklch(82% 0.012 250);
+  --color-accent: oklch(39% 0.085 242);
+  --color-accent-hover: oklch(32% 0.085 242);
+  --color-accent-soft: oklch(94.5% 0.022 242);
+  --color-accent-2: oklch(85% 0.12 82);
+  --color-accent-ink: oklch(99.5% 0.003 250);
+  --color-focus: oklch(42% 0.11 242);
+
+  /* Semantic Status Tokens (OKLCH) */
+  --color-error: oklch(50% 0.17 27);
+  --color-error-soft: oklch(95% 0.025 27);
+  --color-error-ink: oklch(36% 0.14 27);
+  --color-success: oklch(46% 0.12 152);
+  --color-success-soft: oklch(94.5% 0.035 152);
+  --color-success-ink: oklch(28% 0.09 152);
+  --color-course-bg: oklch(93% 0.04 190);
+  --color-course-border: oklch(52% 0.10 190);
+  --color-course-ink: oklch(28% 0.07 190);
+  --color-pending-bg: oklch(96% 0.04 84);
+  --color-pending-border: oklch(66% 0.13 78);
+  --color-pending-ink: oklch(38% 0.09 74);
+  --color-checkout-bg: oklch(42% 0.11 244);
+  --color-checkout-border: oklch(34% 0.10 244);
+  --color-checkout-soft: oklch(93% 0.03 244);
+  --color-returned-soft: oklch(93% 0.025 270);
+  --color-returned-ink: oklch(34% 0.08 270);
+  --color-select-bg: oklch(90% 0.055 245);
+  --color-select-border: oklch(52% 0.12 245);
+  --color-backdrop: oklch(18% 0.015 258 / 0.45);
+
+  /* Typography */
+  --font-display: "Noto Sans TC", "Chivo Mono", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-body: "Noto Sans TC", "Chivo Mono", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, monospace;
+  --font-outlier: var(--font-mono);
+
+  /* Layout, Radii & Subtle Elevation */
+  --container: 96%; --gutter: 20px; --gap-columns: 24px; --section-gap-s: 48px; --section-gap: 64px; --section-gap-l: 80px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --radius-card: 8px; --radius-control: 6px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 1px;
+  --shadow-panel: 0 1px 3px oklch(18% 0.015 258 / 0.06), 0 1px 2px oklch(18% 0.015 258 / 0.04);
+  --shadow-card: 0 12px 32px -8px oklch(15% 0.015 258 / 0.18);
+  --tracking-display: -0.01em; --display-weight: 700;
+}
