@@ -466,7 +466,8 @@ def has_table(conn, table_name: str) -> bool:
 
 
 def list_active_spaces(conn) -> list[dict]:
-    """查詢所有可檢視的啟用教室（含非本系教室），並標記是否為資管系管轄可借用教室。"""
+    """查詢所有可檢視的啟用教室（含非本系教室），將資管系可借用教室排在最前面。"""
+    dept_codes = sorted(DEPARTMENT_SPACE_CODES)
     if has_table(conn, "space_details"):
         has_floors = has_table(conn, "space_floors")
         floor_join = "LEFT JOIN space_floors f ON f.id = d.floor_id" if has_floors else ""
@@ -485,8 +486,9 @@ def list_active_spaces(conn) -> list[dict]:
             {floor_join}
             WHERE COALESCE(d.is_active, TRUE) = TRUE
               AND NOT COALESCE(d.is_demo, FALSE)
-            ORDER BY s.code, s.id
-            """
+            ORDER BY CASE WHEN s.code = ANY(%s) THEN 0 ELSE 1 END, s.code, s.id
+            """,
+            (dept_codes,),
         ).fetchall()
     else:
         rows = conn.execute(
@@ -494,8 +496,9 @@ def list_active_spaces(conn) -> list[dict]:
             SELECT id, code, name, capacity,
                    '' AS floor, '' AS equipment, '' AS space_type
             FROM spaces
-            ORDER BY code, id
-            """
+            ORDER BY CASE WHEN code = ANY(%s) THEN 0 ELSE 1 END, code, id
+            """,
+            (dept_codes,),
         ).fetchall()
 
     for r in rows:

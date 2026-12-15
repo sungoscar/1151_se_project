@@ -176,7 +176,7 @@ async function loadBaseData() {
         }
     });
 
-    // 若從 Space 模組帶入 ?space_id= 參數，自動選取該教室
+    // 若從 Space 模組帶入 ?space_id= 參數，自動選取該教室；否則預設選取第一間資管系可借教室（203）
     const urlParams = new URLSearchParams(location.search);
     const paramSpaceId = urlParams.get("space_id");
     if (paramSpaceId && allSpaces.some((s) => String(s.id) === paramSpaceId)) {
@@ -184,6 +184,12 @@ async function loadBaseData() {
         const target = allSpaces.find((s) => String(s.id) === paramSpaceId);
         if (target && target.is_department_managed) {
             formSpaceSel.value = paramSpaceId;
+        }
+    } else {
+        const firstDept = allSpaces.find((s) => s.is_department_managed);
+        if (firstDept) {
+            calSpaceSel.value = String(firstDept.id);
+            formSpaceSel.value = String(firstDept.id);
         }
     }
     updateSpaceDetailLink();
@@ -443,8 +449,16 @@ function renderTimeGrid(columns, bookingsByCol) {
         if (!dragState.colEl) return;
         const minIdx = Math.min(dragState.startIdx, dragState.currentIdx);
         const maxIdx = Math.max(dragState.startIdx, dragState.currentIdx);
+        const rangeLabel = `${TIME_SLOTS[minIdx]}–${TIME_SLOTS[maxIdx + 1]}`;
         dragState.colEl.querySelectorAll(".cal-slot").forEach((slotEl, idx) => {
-            slotEl.classList.toggle("is-selecting", idx >= minIdx && idx <= maxIdx);
+            const inRange = idx >= minIdx && idx <= maxIdx;
+            slotEl.classList.toggle("is-selecting", inRange);
+            slotEl.classList.toggle("is-selecting-start", idx === minIdx);
+            if (idx === minIdx) {
+                slotEl.dataset.range = rangeLabel;
+            } else {
+                delete slotEl.dataset.range;
+            }
         });
     };
 
@@ -1088,7 +1102,12 @@ async function loadAdminItems() {
                         <input type="checkbox" id="edit-active-${it.id}" ${it.is_active ? "checked" : ""}> 啟用
                     </label>
                 </td>
-                <td><button type="button" class="btn btn-small btn-save-item" data-id="${it.id}">儲存</button></td>
+                <td>
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-small btn-save-item" data-id="${it.id}">儲存</button>
+                        <button type="button" class="btn btn-danger btn-small btn-delete-item" data-id="${it.id}" data-name="${escapeHtml(it.name)}">刪除</button>
+                    </div>
+                </td>
             `;
             tbody.appendChild(tr);
         });
@@ -1109,6 +1128,22 @@ async function loadAdminItems() {
                 try {
                     const res = await api(`/api/booking/admin/items/${id}/update`, { method: "POST", data });
                     showMessage(msgEl, res.message, "success");
+                    await loadBaseData();
+                } catch (err) {
+                    showMessage(msgEl, err.message, "error");
+                }
+            });
+        });
+
+        tbody.querySelectorAll(".btn-delete-item").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const id = btn.dataset.id;
+                const name = btn.dataset.name || `#${id}`;
+                if (!confirm(`確定要刪除物品「${name}」嗎？`)) return;
+                try {
+                    const res = await api(`/api/booking/admin/items/${id}/delete`, { method: "POST" });
+                    showMessage(msgEl, res.message, "success");
+                    await loadAdminItems();
                     await loadBaseData();
                 } catch (err) {
                     showMessage(msgEl, err.message, "error");

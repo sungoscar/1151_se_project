@@ -799,3 +799,26 @@ def admin_update_item(
             (clean_name, item_type, space_id, total_quantity, active_flag, item_id),
         )
     return {"message": "已更新物品資料"}
+
+
+@router.post("/admin/items/{item_id}/delete")
+def admin_delete_item(request: Request, item_id: int):
+    admin = check_role(request, "admin")
+    with get_connection() as conn:
+        ensure_active_user(conn, admin["id"])
+        existing = conn.execute("SELECT id, name FROM booking_items WHERE id = %s FOR UPDATE", (item_id,)).fetchone()
+        if not existing:
+            raise HTTPException(status_code=404, detail="找不到此物品")
+
+        used = conn.execute(
+            "SELECT 1 FROM booking_request_items WHERE item_id = %s LIMIT 1",
+            (item_id,),
+        ).fetchone()
+        if used:
+            raise HTTPException(
+                status_code=409,
+                detail=f"「{existing['name']}」已有歷史借用紀錄，無法直接刪除；請改為取消勾選「啟用」以停用此物品",
+            )
+
+        conn.execute("DELETE FROM booking_items WHERE id = %s", (item_id,))
+    return {"message": f"已刪除物品「{existing['name']}」"}

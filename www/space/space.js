@@ -3,12 +3,15 @@
 const $ = (id) => document.getElementById(id);
 const endpoint = '/api/space';
 const state = {
-    admin: false, floors: [], rooms: [], editing: null, selected: null,
+    user: null, loggedIn: false, admin: false, floors: [], rooms: [], editing: null, selected: null,
     selectedResource: '', viewer: null, previewObserver: null, view: 'list', page: 0,
     map: null, mapRequest: 0, mapPositions: new Map(), floorRequests: new Map(),
     returnPosition: null, regionRequest: null, filterMessage: '', listVersion: 0, detailVersion: 0,
 };
 const capacityText = (room) => room.capacity == null ? '容量尚未提供' : `${room.capacity} 人`;
+const DEPARTMENT_ROOM_CODES = new Set(['203', '204', '441', '443']);
+const isDepartmentRoom = (room) => room && room.id != null && room.is_active !== false && DEPARTMENT_ROOM_CODES.has(String(room.code || '').trim());
+const canBorrowRoom = (room) => state.loggedIn && isDepartmentRoom(room);
 const roomHash = (room) => room.id == null ? `#directory-${encodeURIComponent(room.code)}` : `#classroom-${room.id}`;
 const roomResource = (room) => room.id == null ? `directory/${encodeURIComponent(room.code)}` : `classrooms/${room.id}`;
 const roomKey = (room) => room.id == null ? `directory-${room.code}` : `classroom-${room.id}`;
@@ -214,6 +217,7 @@ function renderList() {
                 if (await showDetail(roomResource(room), { updateHash: true })) await locateSelectedRoom();
             }));
         }
+        if (canBorrowRoom(room)) actions.append(link('借用', `/booking/?space_id=${room.id}`, 'btn btn-secondary btn-small'));
         if (state.admin && room.id != null) actions.append(button('編輯', () => editRoom(room.id)));
         body.append(actions);
         card.append(body);
@@ -550,7 +554,7 @@ function renderDetail(room) {
     content.append(equipment);
 
     const actions = el('div', undefined, 'actions');
-    if (room.is_active && room.is_bookable && room.id != null) actions.append(link('前往借用', `/booking/?space_id=${room.id}`, 'btn'));
+    if (canBorrowRoom(room)) actions.append(link('前往借用', `/booking/?space_id=${room.id}`, 'btn'));
     if (state.admin && room.id != null) {
         actions.append(button('編輯教室', () => editRoom(room.id)),
             button(room.is_active ? '停用教室' : '重新啟用', () => changeActive(room)));
@@ -878,6 +882,8 @@ function setupAdmin() {
 }
 async function initialize() {
     const user = await renderNavbar();
+    state.user = user;
+    state.loggedIn = Boolean(user);
     state.admin = user?.role === 'admin';
     $('view-map').addEventListener('click', () => { if (state.view !== 'map') openMap(); });
     $('view-list').addEventListener('click', () => {

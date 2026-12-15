@@ -225,6 +225,35 @@ class TestBookingRouterPermissions(unittest.TestCase):
                 )
             self.assertEqual(ctx.exception.status_code, 403)
 
+    def test_admin_delete_item_blocks_when_referenced(self):
+        req = make_request({"user_id": 1, "name": "Admin", "role": "admin"})
+        mock_conn = MagicMock()
+        mock_conn.__enter__.return_value = mock_conn
+        mock_conn.__exit__.return_value = False
+        mock_conn.execute.return_value.fetchone.side_effect = [
+            {"id": 1, "username": "admin", "name": "Admin", "role": "admin", "status": "active"},
+            {"id": 5, "name": "投影筆"},
+            {"?column?": 1},
+        ]
+        with patch("modules.booking.router.get_connection", return_value=mock_conn):
+            with self.assertRaises(HTTPException) as ctx:
+                booking_router.admin_delete_item(req, item_id=5)
+            self.assertEqual(ctx.exception.status_code, 409)
+
+    def test_admin_delete_unused_item_succeeds(self):
+        req = make_request({"user_id": 1, "name": "Admin", "role": "admin"})
+        mock_conn = MagicMock()
+        mock_conn.__enter__.return_value = mock_conn
+        mock_conn.__exit__.return_value = False
+        mock_conn.execute.return_value.fetchone.side_effect = [
+            {"id": 1, "username": "admin", "name": "Admin", "role": "admin", "status": "active"},
+            {"id": 771, "name": "測試"},
+            None,
+        ]
+        with patch("modules.booking.router.get_connection", return_value=mock_conn):
+            res = booking_router.admin_delete_item(req, item_id=771)
+            self.assertIn("已刪除物品", res["message"])
+
 
 if __name__ == "__main__":
     unittest.main()

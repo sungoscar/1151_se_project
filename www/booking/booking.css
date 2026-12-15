@@ -574,8 +574,21 @@ body.booking-app {
 }
 
 .cal-slot.is-selecting {
-    background: var(--color-select-bg);
-    border-bottom-color: var(--color-select-border);
+    background: var(--color-select-bg) !important;
+    border-bottom-color: var(--color-select-border) !important;
+    position: relative;
+}
+
+.cal-slot.is-selecting-start::after {
+    content: attr(data-range);
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    pointer-events: none;
 }
 
 .cal-event {
