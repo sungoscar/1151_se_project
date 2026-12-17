@@ -90,7 +90,6 @@ def create_tables():
             )
         """)
 
-        conn.commit()
 
 
 def insert_test_data():
@@ -134,4 +133,3 @@ def insert_test_data():
             """,
             (course_id, space_id, "single", "2026-12-08", "09:10", "12:00", "pending", teacher_id),
         )
-        conn.commit()

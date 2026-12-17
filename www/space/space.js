@@ -9,9 +9,22 @@ const state = {
     returnPosition: null, regionRequest: null, filterMessage: '', listVersion: 0, detailVersion: 0,
 };
 const capacityText = (room) => room.capacity == null ? '容量尚未提供' : `${room.capacity} 人`;
-const DEPARTMENT_ROOM_CODES = new Set(['203', '204', '441', '443']);
-const isDepartmentRoom = (room) => room && room.id != null && room.is_active !== false && DEPARTMENT_ROOM_CODES.has(String(room.code || '').trim());
-const canBorrowRoom = (room) => state.loggedIn && isDepartmentRoom(room);
+function appendRoomActions(actions, room, detail = false) {
+    const style = detail ? 'btn' : 'btn btn-secondary btn-small';
+    function add(label, module, enabled) {
+        if (enabled && state.loggedIn) {
+            actions.append(link(detail ? '前往' + label : label, `/${module}/?space_id=${room.id}`, style));
+            return;
+        }
+        const disabled = el('button', label, style);
+        disabled.type = 'button';
+        disabled.disabled = true;
+        disabled.title = enabled ? '請先登入' : '此空間未開放線上' + label;
+        actions.append(disabled);
+    }
+    add('借用', 'booking', room.can_book);
+    if (['teacher', 'admin'].includes(state.user?.role)) add('排課', 'course', room.can_schedule);
+}
 const roomHash = (room) => room.id == null ? `#directory-${encodeURIComponent(room.code)}` : `#classroom-${room.id}`;
 const roomResource = (room) => room.id == null ? `directory/${encodeURIComponent(room.code)}` : `classrooms/${room.id}`;
 const roomKey = (room) => room.id == null ? `directory-${room.code}` : `classroom-${room.id}`;
@@ -217,7 +230,7 @@ function renderList() {
                 if (await showDetail(roomResource(room), { updateHash: true })) await locateSelectedRoom();
             }));
         }
-        if (canBorrowRoom(room)) actions.append(link('借用', `/booking/?space_id=${room.id}`, 'btn btn-secondary btn-small'));
+        appendRoomActions(actions, room);
         if (state.admin && room.id != null) actions.append(button('編輯', () => editRoom(room.id)));
         body.append(actions);
         card.append(body);
@@ -544,9 +557,12 @@ function renderDetail(room) {
     facts.append(detailFact('所在樓層', room.floor || '尚未提供'), detailFact('官方用途', room.space_type || '尚未提供'),
         detailFact('容納人數', capacityText(room)), detailFact('空間狀態', room.is_active ? '啟用' : '停用'));
     content.append(facts);
-    const borrow = el('span', room.is_bookable ? '已確認開放借用／排課' : '尚未開放借用／排課',
-        `borrow-status${room.is_bookable ? ' available' : ''}`);
-    content.append(borrow, el('p', room.description || '尚未提供空間說明。', 'preserve-lines'));
+    const availability = el('div', undefined, 'actions');
+    for (const [label, enabled] of [['借用', room.can_book], ['排課', room.can_schedule]]) {
+        availability.append(el('span', (enabled ? '可線上' : '未開放線上') + label,
+            `borrow-status${enabled ? ' available' : ''}`));
+    }
+    content.append(availability, el('p', room.description || '尚未提供空間說明。', 'preserve-lines'));
     if (room.count) content.append(el('p', `官方以群組說明，共 ${room.count} 間；未自行生成個別研究室。`, 'message message-info'));
 
     const equipment = detailSection('設備資訊');
@@ -554,7 +570,7 @@ function renderDetail(room) {
     content.append(equipment);
 
     const actions = el('div', undefined, 'actions');
-    if (canBorrowRoom(room)) actions.append(link('前往借用', `/booking/?space_id=${room.id}`, 'btn'));
+    appendRoomActions(actions, room, true);
     if (state.admin && room.id != null) {
         actions.append(button('編輯教室', () => editRoom(room.id)),
             button(room.is_active ? '停用教室' : '重新啟用', () => changeActive(room)));

@@ -179,11 +179,18 @@ async function loadBaseData() {
     // 若從 Space 模組帶入 ?space_id= 參數，自動選取該教室；否則預設選取第一間資管系可借教室（203）
     const urlParams = new URLSearchParams(location.search);
     const paramSpaceId = urlParams.get("space_id");
-    if (paramSpaceId && allSpaces.some((s) => String(s.id) === paramSpaceId)) {
-        calSpaceSel.value = paramSpaceId;
+    if (urlParams.has("space_id")) {
         const target = allSpaces.find((s) => String(s.id) === paramSpaceId);
-        if (target && target.is_department_managed) {
+        if (target) calSpaceSel.value = paramSpaceId;
+        if (target?.is_department_managed) {
             formSpaceSel.value = paramSpaceId;
+        } else {
+            for (const sel of target ? [formSpaceSel] : [calSpaceSel, formSpaceSel]) {
+                sel.add(new Option("請重新選擇教室", ""), 0);
+                sel.value = "";
+            }
+            showMessage(document.getElementById("global-message"),
+                target ? "此教室僅供查詢，請另選可借用教室。" : "指定教室已停用或不存在，請重新選擇教室。", "error");
         }
     } else {
         const firstDept = allSpaces.find((s) => s.is_department_managed);
@@ -739,6 +746,10 @@ async function handleBookingSubmit(e) {
     };
     if (reqType === "space_and_items") {
         payload.space_id = document.getElementById("form-space-id").value;
+        if (!payload.space_id) {
+            showMessage(msgEl, "請先選擇可借用教室", "error");
+            return;
+        }
     }
     const teacherId = document.getElementById("form-delegated-teacher").value;
     if (teacherId) {

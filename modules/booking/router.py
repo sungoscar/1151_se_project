@@ -219,7 +219,7 @@ def create_booking_request(
         ensure_active_user(conn, user["id"])
 
         if space_id is not None:
-            space = conn.execute("SELECT id, code FROM spaces WHERE id = %s", (space_id,)).fetchone()
+            space = conn.execute("SELECT id, code FROM spaces WHERE id = %s FOR UPDATE", (space_id,)).fetchone()
             if not space:
                 raise HTTPException(status_code=404, detail="找不到指定的教室")
             if not is_department_space(space["code"]):
@@ -249,6 +249,11 @@ def create_booking_request(
                     status_code=409,
                     detail="您在此教室該時段已有待審核或已核准的借用申請，請勿重複送出",
                 )
+
+            conflicts = check_space_conflicts(conn, space_id, u_date, s_time, e_time)
+            if conflicts:
+                first = conflicts[0]
+                raise HTTPException(409, f"此教室 {first['start_time']}–{first['end_time']} 已有正式課程或核准借用，請更換時段或教室")
 
         if delegated_teacher_id is not None:
             teacher = conn.execute(

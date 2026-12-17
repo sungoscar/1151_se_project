@@ -9,6 +9,8 @@ from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 
+from core.space_policy import DEPARTMENT_SPACE_CODES, is_department_space
+
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 MIN_BOOKING_TIME = time(8, 0)
 MAX_BOOKING_TIME = time(22, 0)
@@ -17,12 +19,6 @@ VALID_REQUEST_TYPES = {"space_and_items", "items_only"}
 VALID_PURPOSE_TYPES = {"meeting", "lecture", "seminar", "item_only", "other"}
 OCCUPYING_STATUSES = ("approved", "checked_out")
 USER_ACTIVE_STATUSES = ("pending", "approved", "checked_out")
-DEPARTMENT_SPACE_CODES = {"203", "204", "441", "443"}
-
-
-def is_department_space(code: str | None) -> bool:
-    """檢查是否為資管系管轄、開放於本系統申請借用的教室。"""
-    return (code or "").strip() in DEPARTMENT_SPACE_CODES
 
 
 def now_taipei() -> datetime:
@@ -461,7 +457,7 @@ def get_week_bounds(week_start_str: str | None) -> tuple[date, date]:
 
 def has_table(conn, table_name: str) -> bool:
     """檢查指定資料表是否存在（用於跨模組相容查詢）。"""
-    reg = conn.execute("SELECT to_regclass(%s) AS tbl", (f"public.{table_name}",)).fetchone()
+    reg = conn.execute("SELECT to_regclass(%s) AS tbl", (table_name,)).fetchone()
     return bool(reg and reg["tbl"])
 
 

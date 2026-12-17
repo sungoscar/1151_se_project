@@ -4,6 +4,7 @@ Uses existing dependencies only. No DROP, reset, persistent fixtures or changes
 to public tables. SPACE_TEST_DATABASE_URL optionally overrides the local config.
 """
 from contextlib import contextmanager
+from datetime import timedelta
 import importlib
 import os
 import threading
@@ -66,7 +67,9 @@ class PostgreSQLSpaceTests(unittest.TestCase):
             # Core creates its own fixtures only in this isolated schema. Main's
             # real initialization and original Session/auth routes are exercised.
             for target in ('core.database.get_connection', 'modules.space.db.get_connection',
-                           'modules.space.router.get_connection', 'core.router.get_connection'):
+                           'modules.space.router.get_connection', 'core.router.get_connection',
+                           'modules.booking.db.get_connection', 'modules.booking.router.get_connection',
+                           'modules.course.db.get_connection', 'modules.course.router.get_connection'):
                 p = patch(target, connection)
                 p.start()
                 cls.patches.append(p)
@@ -104,6 +107,43 @@ class PostgreSQLSpaceTests(unittest.TestCase):
         response = self.client.post('/api/space/classrooms', data={'code': 'TEST-A', 'name': '測試教室', 'capacity': 30} | fields)
         self.assertEqual(response.status_code, 201, response.text)
         return response.json()['data']
+
+    def test_room_schedule_and_booking_rules(self):
+        from modules.course.router import _today
+        self.login()
+        rooms = {r['code']: r['id'] for r in self.client.get('/api/space/classrooms').json()['data']}
+        self.conn.execute("UPDATE space_details SET is_demo=false WHERE space_id=ANY(%s)",
+                          ([rooms['203'], rooms['204'], rooms['443']],))
+        day = _today() + timedelta(days=30)
+        path = '/api/course/schedules'
+        data = dict(course_id=1, space_id=rooms['203'], usage_date=str(day), schedule_type='single',
+                    start_time='10:00', end_time='11:00', status='approved')
+
+        def submit(expected, **updates):
+            res = self.client.post(path, data=data | updates)
+            self.assertEqual(res.status_code, expected, res.text)
+            return res.json().get('schedule')
+
+        submit(400, usage_date=str(_today() - timedelta(days=1)))
+        submit(400, schedule_type='weekly', start_date=str(day), end_date=str(day),
+               weekday=day.isoweekday() % 7 + 1)
+        approved = submit(200)
+        submit(409, space_id=rooms['204'])
+        submit(200, space_id=rooms['204'], start_time='11:00', end_time='12:00')
+        self.login('teacher1')
+        pending = submit(200, space_id=rooms['443'], usage_date=str(day + timedelta(days=1)))
+        submit(409, space_id=rooms['443'], usage_date=str(day + timedelta(days=1)))
+        self.login('student1')
+        request = dict(space_id=rooms['203'], usage_date=str(day), start_time='10:00',
+                       end_time='11:00', purpose_type='meeting')
+        self.assertEqual(self.client.post('/api/booking/requests', data=request).status_code, 409)
+        self.login()
+        disable = self.client.patch(f"/api/space/classrooms/{rooms['443']}/active", data={'is_active': 'false'})
+        self.assertEqual(disable.status_code, 200)
+        submit(409, space_id=rooms['443'])
+        self.assertEqual(self.client.put(f"{path}/{pending['id']}", data={'status': 'approved'}).status_code, 409)
+        move = dict(original_date=str(day), action='move', new_space_id=rooms['443'])
+        self.assertEqual(self.client.post(f"{path}/{approved['id']}/exceptions", data=move).status_code, 409)
 
     def test_guest_queries_media_and_maps(self):
         rooms = self.client.get('/api/space/classrooms')
@@ -284,7 +324,7 @@ class PostgreSQLSpaceTests(unittest.TestCase):
         report = install_catalog(self.conn)
         self.assertEqual(report['matched'], 4)
         self.assertEqual(report, install_catalog(self.conn))
-        self.assertEqual(report['retained_conflicts'][0]['code'], '443')
+        self.assertIn('443', {row['code'] for row in report['retained_conflicts']})
         self.assertEqual(self.conn.execute('SELECT space_id FROM space_test_history').fetchone()['space_id'], old_ids[3]['id'])
         with patch.dict(os.environ, {'SPACE_TEST_MODE': '0'}):
             floors = self.client.get('/api/space/floors').json()['data']

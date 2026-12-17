@@ -109,7 +109,7 @@
                         <div class="form-group"><label for="room-equipment">設備資訊</label><textarea id="room-equipment" name="equipment" maxlength="5000" rows="2" placeholder="例如投影機、白板；未確認請留白"></textarea></div>
                         <div class="form-group"><label for="room-source">資料來源／查證紀錄</label><textarea id="room-source" name="source" maxlength="2000" rows="2"></textarea></div>
                         <div class="form-group"><label for="room-type">用途分類</label><select id="room-type" name="space_type"><option value="">未分類</option><option value="教學">教學</option><option value="研究">研究</option><option value="辦公">辦公</option><option value="其他">其他</option></select></div>
-                        <div class="check-row"><label><input name="is_active" type="checkbox" checked> 啟用</label><label><input name="is_bookable" type="checkbox"> 核准開放借用／排課</label><label class="demo-control hidden"><input name="is_demo" type="checkbox"> 示範資料</label></div>
+                        <div class="check-row"><label><input name="is_active" type="checkbox" checked> 啟用</label><label><input name="is_bookable" type="checkbox"> 已登錄借用／排課核准紀錄（不影響線上權限）</label><label class="demo-control hidden"><input name="is_demo" type="checkbox"> 示範資料</label></div>
                         <div class="form-group"><label for="booking-source">借用／排課核准依據</label><input id="booking-source" name="booking_source" maxlength="2000"></div>
                         <fieldset><legend>教室在平面圖的位置</legend>
                             <p class="text-muted">先選樓層，再點擊圖片定位；也可輸入 0–100 的百分比座標。</p>
@@ -154,6 +154,6 @@
     <script src="/common/common.js"></script>
     <script src="/space/vendor/pannellum.js"></script>
     <script src="/space/floor-map.js?v=2"></script>
-    <script src="/space/space.js?v=4"></script>
+    <script src="/space/space.js?v=5"></script>
 </body>
 </html>

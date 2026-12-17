@@ -627,7 +627,7 @@
       }
 
       box.style.display = "block";
-      const msg = "排課時段或空間與現有正式排課或預約發生衝突（HTTP 409），請調整日期、時段或空間後再試。";
+      const msg = typeof detail === "string" ? detail : detail.message || "時段衝突，請調整日期、時段或空間。";
       box.innerHTML = `<strong>衝突提示：</strong>${escapeHtml(msg)}`;
     }
 
@@ -724,16 +724,12 @@
       try {
         const res = await api("/api/space/classrooms?active_only=true");
         spaces = Array.isArray(res) ? res : (res.data || []);
-      } catch (_) {}
-
-      if (!spaces.length) {
-        spaces = [
-          { id: 1, code: "203", name: "203 教室" },
-          { id: 2, code: "204", name: "204 教室" },
-          { id: 3, code: "441", name: "441 教室" },
-          { id: 4, code: "443", name: "443 教室" },
-        ];
+      } catch (_) {
+        showBanner("無法載入教室，請重新整理頁面。", true);
+        return;
       }
+      spaces = spaces.filter(sp => sp.can_schedule);
+      if (!spaces.length) showBanner("目前沒有可排課的教室。", true);
 
       cachedSpaces = spaces;
       spaces.forEach(sp => {
@@ -750,10 +746,17 @@
       });
 
       const paramSpaceId = new URLSearchParams(location.search).get("space_id");
-      if (paramSpaceId && spaces.some(s => String(s.id) === paramSpaceId)) {
-        sel.value = paramSpaceId;
+      if (paramSpaceId !== null) {
+        const valid = spaces.some(s => String(s.id) === paramSpaceId);
+        if (!valid) {
+          sel.add(new Option("請重新選擇教室", ""), 0);
+          const warning = "指定教室已停用或不存在，請重新選擇教室。";
+          showBanner(warning, true);
+          showCardMsg("schedule-form-msg", warning, true);
+        }
+        sel.value = valid ? paramSpaceId : "";
         const delSpace = document.getElementById("del-space-id");
-        if (delSpace) delSpace.value = paramSpaceId;
+        if (delSpace) delSpace.value = sel.value;
         if (currentUser && (currentUser.role === "teacher" || currentUser.role === "admin")) {
           const manageBtn = document.getElementById("tab-btn-manage");
           if (manageBtn) manageBtn.click();
@@ -1191,7 +1194,7 @@
       } catch (err) {
         if (err.status === 409 || (err.message && err.message.includes("409"))) {
           showConflict(err.detail || err.message);
-          showCardMsg("schedule-form-msg", "排課時段或空間發生衝突（HTTP 409），請調整後再試。", true);
+          showCardMsg("schedule-form-msg", err.message, true);
         } else {
           const msg = err.message || "送出排課失敗";
           showBanner(msg, true);

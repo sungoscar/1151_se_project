@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from pydantic import ValidationError
 from core.auth import check_role
+from core.space_policy import is_department_space
 from core.database import get_connection
 from modules.space.models import Active, Classroom, Floor, Media
 from modules.space.db import demo_mode
@@ -97,6 +98,14 @@ def require_space(conn, space_id):
         raise HTTPException(404, '找不到教室')
 
 
+def room_access(room):
+    # Catalog approval is a separate record from the modules' selection rules.
+    enabled = room.get('id') is not None and room['is_active'] and not room['is_demo']
+    room['can_book'] = enabled and is_department_space(room['code'])
+    room['can_schedule'] = enabled
+    return room
+
+
 def get_space(conn, space_id):
     demo = demo_mode()
     row = conn.execute(COLUMNS + f' WHERE s.id=%s AND (%s OR {VISIBLE})',
@@ -106,7 +115,7 @@ def get_space(conn, space_id):
     row['images'] = conn.execute('SELECT * FROM space_images WHERE space_id=%s AND (%s OR NOT is_demo) ORDER BY id', (space_id, demo)).fetchall()
     row['floor_plan'] = (conn.execute('SELECT * FROM space_floors WHERE id=%s', (row['floor_id'],)).fetchone()
                          if row['floor_id'] else None)
-    return row
+    return room_access(row)
 
 
 def save_details(conn, space_id, data):
@@ -154,7 +163,7 @@ def classrooms(q: str = Query('', max_length=200), floor_id: int | None = Query(
             rows.extend(row for row in directory(conn, floor_id, q.strip(), space_type)
                         if row['is_active'] or not active_only)
             rows.sort(key=lambda row: row['code'])
-    return {'data': rows}
+    return {'data': [room_access(room) for room in rows]}
 
 
 def directory(conn, floor_id=None, query='', space_type='', code=None):
@@ -190,7 +199,7 @@ def directory_entry(code: str):
             raise HTTPException(404, '找不到官方空間')
         row = item[0]
         row['floor_plan'] = conn.execute('SELECT * FROM space_floors WHERE id=%s', (row['floor_id'],)).fetchone()
-        return {'data': row}
+        return {'data': room_access(row)}
 
 
 @router.patch('/directory/{code}')
@@ -231,6 +240,8 @@ def floor_plan(floor_id: int):
                                       (demo,demo,floor_id,demo)).fetchall()
         entries = directory(conn, floor_id)
         row['markers'].extend(item for item in entries if item.get('marker_x') is not None)
+        for marker in row['markers']:
+            room_access(marker)
         row['groups'] = [item for item in entries if item.get('count')]
         return {'data': row}
 
