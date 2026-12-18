@@ -16,6 +16,7 @@ function appendRoomActions(actions, room, detail = false) {
             actions.append(link(detail ? '前往' + label : label, `/${module}/?space_id=${room.id}`, style));
             return;
         }
+        if (!detail) return;
         const disabled = el('button', label, style);
         disabled.type = 'button';
         disabled.disabled = true;
@@ -219,20 +220,33 @@ function renderList() {
         card.dataset.code = room.code;
         card.append(picture(room.photo_url, `${room.code} ${room.name} 空間照片`));
         const body = el('div', undefined, 'room-body');
-        body.append(tags(room), el('span', room.code, 'room-code'), el('h3', room.name),
+        const topRow = el('div', undefined, 'room-card-top');
+        topRow.append(el('span', room.code, 'room-code'));
+        if (state.admin && room.id != null) {
+            topRow.append(button('編輯', () => editRoom(room.id), 'room-edit-btn'));
+        }
+        body.append(tags(room), topRow, el('h3', room.name),
             el('p', `${room.floor || '樓層待補'} · ${room.space_type || '用途待補'} · ${capacityText(room)}`, 'room-meta'));
         if (room.photo_is_demo) body.append(el('p', '圖片為示範素材，非實景', 'source-note'));
-        const actions = el('div', undefined, 'actions');
-        actions.append(openLinkFor(room));
         if (!state.rooms.includes(room)) body.append(el('p', '已選取 · 不在目前篩選結果', 'source-note'));
+
+        const actionsWrap = el('div', undefined, 'room-actions');
+        const primaryRow = el('div', undefined, 'room-actions-primary');
+        primaryRow.append(openLinkFor(room));
         if (room.floor_id && room.marker_x != null && room.marker_y != null) {
-            actions.append(button('在平面圖定位', async () => {
+            primaryRow.append(button('平面圖定位', async () => {
                 if (await showDetail(roomResource(room), { updateHash: true })) await locateSelectedRoom();
             }));
         }
-        appendRoomActions(actions, room);
-        if (state.admin && room.id != null) actions.append(button('編輯', () => editRoom(room.id)));
-        body.append(actions);
+        actionsWrap.append(primaryRow);
+
+        const secondaryRow = el('div', undefined, 'room-actions-secondary');
+        appendRoomActions(secondaryRow, room, false);
+        if (secondaryRow.childElementCount > 0) {
+            actionsWrap.append(secondaryRow);
+        }
+
+        body.append(actionsWrap);
         card.append(body);
         host.append(card);
     }
@@ -809,6 +823,7 @@ async function mutate(action) {
         if (await action() !== false) {
             showMessage($('admin-message'), '儲存成功，資料已更新。', 'success');
             showMessage($('message'), '操作成功，資料已更新。', 'success');
+            alert('修改成功！資料已更新。');
         }
     } catch (error) {
         showMessage($('admin-message'), error.message);

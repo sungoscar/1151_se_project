@@ -1166,6 +1166,7 @@ async function loadAdminItems() {
                 try {
                     const res = await api(`/api/booking/admin/items/${id}/update`, { method: "POST", data });
                     showMessage(msgEl, res.message, "success");
+                    alert(res.message || "修改成功！");
                     await loadBaseData();
                 } catch (err) {
                     showMessage(msgEl, err.message, "error");

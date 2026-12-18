@@ -791,17 +791,58 @@ def create_schedule_exception(
         target_start = str(sc["start_time"])[:5]
         target_end = str(sc["end_time"])[:5]
 
+        changes = conn.execute(
+            "SELECT * FROM course_schedule_exceptions WHERE schedule_id=%s ORDER BY id ASC",
+            (schedule_id,),
+        ).fetchall()
+        existing_move = None
+        if orig_d:
+            for ex in reversed(changes):
+                if ex["action"] == "move" and str(ex["new_date"]) == str(orig_d):
+                    existing_move = ex
+                    break
+
         if act == "move":
             target_new_d = _parse_date(new_date, "new_date") or orig_d
-            target_space = new_space_id if new_space_id is not None else sc["space_id"]
+            target_space = new_space_id if new_space_id is not None else (
+                existing_move["new_space_id"] if existing_move and existing_move.get("new_space_id") else sc["space_id"]
+            )
             target_start = _parse_hhmm(new_start_time, "new_start_time") if new_start_time else str(sc["start_time"])[:5]
             target_end = _parse_hhmm(new_end_time, "new_end_time") if new_end_time else str(sc["end_time"])[:5]
             if not (target_start < target_end):
                 raise HTTPException(status_code=400, detail="新開始時間（new_start_time）須早於新結束時間（new_end_time）")
 
             _validate_dates("single", target_new_d, None, None, None)
-            changes = conn.execute("SELECT * FROM course_schedule_exceptions WHERE schedule_id=%s",
-                                   (schedule_id,)).fetchall()
+
+            if existing_move:
+                simulated = [ex for ex in changes if ex["id"] != existing_move["id"]]
+                simulated.append(dict(
+                    schedule_id=schedule_id,
+                    original_date=existing_move["original_date"],
+                    action="move",
+                    new_date=target_new_d,
+                    new_space_id=target_space,
+                    new_start_time=target_start,
+                    new_end_time=target_end,
+                ))
+                _check_conflicts(conn, sc, simulated)
+                updated_exc = conn.execute(
+                    """
+                    UPDATE course_schedule_exceptions
+                    SET new_date = %s, new_space_id = %s, new_start_time = %s, new_end_time = %s
+                    WHERE id = %s
+                    RETURNING *
+                    """,
+                    (
+                        target_new_d.isoformat(),
+                        target_space,
+                        target_start,
+                        target_end,
+                        existing_move["id"],
+                    ),
+                ).fetchone()
+                return {"exception": _row_to_dict(updated_exc)}
+
             if not orig_d or not any(e["date"] == str(orig_d) and not e["is_exception"]
                                      for e in _expand_schedule_occurrences(sc, changes)):
                 raise HTTPException(400, "原上課日不存在或已調整")
@@ -809,6 +850,18 @@ def create_schedule_exception(
                                 new_date=target_new_d, new_space_id=target_space,
                                 new_start_time=target_start, new_end_time=target_end))
             _check_conflicts(conn, sc, changes)
+        elif act == "cancel" and existing_move:
+            updated_exc = conn.execute(
+                """
+                UPDATE course_schedule_exceptions
+                SET action = 'cancel', new_date = NULL, new_space_id = NULL,
+                    new_start_time = NULL, new_end_time = NULL
+                WHERE id = %s
+                RETURNING *
+                """,
+                (existing_move["id"],),
+            ).fetchone()
+            return {"exception": _row_to_dict(updated_exc)}
 
         created = conn.execute(
             """

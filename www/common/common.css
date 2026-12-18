@@ -53,21 +53,83 @@ a {
     outline-offset: 2px;
 }
 
-/* ---------- 導覽列 ---------- */
+/* ---------- 導覽列與漢堡選單 ---------- */
 .navbar {
     display: flex;
     align-items: center;
-    gap: 32px;
-    padding: 0 36px;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 28px;
     min-height: 76px;
     background: var(--color-primary);
     color: var(--color-white);
     box-shadow: var(--shadow-sm);
+    position: relative;
+    z-index: 1000;
 }
 
 .navbar a {
     color: var(--color-white);
     text-decoration: none;
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.navbar-hamburger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-white);
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.navbar-hamburger:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.hamburger-icon {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20px;
+    height: 15px;
+}
+
+.hamburger-icon span {
+    display: block;
+    width: 100%;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--color-white);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.navbar-hamburger.is-open .hamburger-icon span:nth-child(1) {
+    transform: translateY(6.25px) rotate(45deg);
+}
+
+.navbar-hamburger.is-open .hamburger-icon span:nth-child(2) {
+    opacity: 0;
+}
+
+.navbar-hamburger.is-open .hamburger-icon span:nth-child(3) {
+    transform: translateY(-6.25px) rotate(-45deg);
 }
 
 .navbar-brand {
@@ -77,41 +139,139 @@ a {
     white-space: nowrap;
 }
 
-.navbar-links {
-    display: flex;
-    gap: 14px;
-    flex: 1;
-    flex-wrap: wrap;
-}
-
-.navbar-links a {
-    padding: 10px 18px;
-    border-radius: 6px;
-    font-size: 19px;
-    font-weight: 500;
-    transition: background-color 0.15s ease;
-}
-
-.navbar-links a:hover {
-    background: rgba(255, 255, 255, 0.14);
-}
-
-.navbar-links a.active {
-    background: rgba(255, 255, 255, 0.22);
-    font-weight: 700;
-}
-
 .navbar-user {
     display: flex;
     align-items: center;
     gap: 16px;
     font-size: 18px;
+    white-space: nowrap;
 }
 
 .navbar-user .btn {
     padding: 8px 18px;
     font-size: 17px;
     min-height: 42px;
+}
+
+/* 漢堡側邊抽屜與遮罩 */
+.navbar-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.navbar-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.navbar-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 290px;
+    max-width: 85vw;
+    background: var(--color-white);
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+    z-index: 1110;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+}
+
+.navbar-drawer.open {
+    transform: translateX(0);
+}
+
+.navbar-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    min-height: 76px;
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+.navbar-drawer-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.navbar-drawer-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-white);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.navbar-drawer-close:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.navbar-drawer-links {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 12px;
+    gap: 6px;
+    overflow-y: auto;
+}
+
+.navbar-drawer-links a {
+    display: flex;
+    align-items: center;
+    padding: 13px 16px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    border-left: 4px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-drawer-links a:hover {
+    background: var(--color-bg);
+    color: var(--color-primary);
+}
+
+.navbar-drawer-links a.active {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border-left-color: var(--color-primary);
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .navbar {
+        padding: 0 16px;
+        gap: 10px;
+    }
+    .navbar-brand {
+        font-size: 19px;
+    }
+    .navbar-hamburger-text {
+        display: none;
+    }
+    .navbar-user {
+        gap: 8px;
+        font-size: 15px;
+    }
 }
 
 /* ---------- 版面 ---------- */
