@@ -452,6 +452,13 @@ function renderTimeGrid(columns, bookingsByCol) {
         currentIdx: 0,
     };
 
+    const clearDragSelection = () => {
+        container.querySelectorAll(".cal-slot.is-selecting, .cal-slot.is-selecting-start").forEach((el) => {
+            el.classList.remove("is-selecting", "is-selecting-start");
+            delete el.dataset.range;
+        });
+    };
+
     const updateDragHighlight = () => {
         if (!dragState.colEl) return;
         const minIdx = Math.min(dragState.startIdx, dragState.currentIdx);
@@ -509,8 +516,15 @@ function renderTimeGrid(columns, bookingsByCol) {
                     );
                     return;
                 }
+                if (colDef.dateIso < formatDateIso(new Date())) {
+                    clearDragSelection();
+                    showMessage(document.getElementById("global-message"), "不可預約過去的日期", "error");
+                    showMessage(document.getElementById("form-message"), "不可預約過去的日期", "error");
+                    return;
+                }
                 showMessage(document.getElementById("global-message"), "", "info");
-                container.querySelectorAll(".cal-slot.is-selecting").forEach((el) => el.classList.remove("is-selecting"));
+                showMessage(document.getElementById("form-message"), "", "info");
+                clearDragSelection();
                 dragState.active = true;
                 dragState.colDef = colDef;
                 dragState.colEl = col;
@@ -557,9 +571,13 @@ function renderTimeGrid(columns, bookingsByCol) {
 function prefillBookingForm(dayIso, startTime, endTime = null, spaceId = null) {
     const todayIso = formatDateIso(new Date());
     if (dayIso < todayIso) {
+        showMessage(document.getElementById("global-message"), "不可預約過去的日期", "error");
         showMessage(document.getElementById("form-message"), "不可預約過去的日期", "error");
         return;
     }
+
+    showMessage(document.getElementById("global-message"), "", "info");
+    showMessage(document.getElementById("form-message"), "", "info");
 
     document.querySelector('input[name="request_type"][value="space_and_items"]').checked = true;
     toggleRequestTypeUI();
@@ -607,7 +625,16 @@ function setupFormListeners() {
     });
 
     ["form-usage-date", "form-start-time", "form-end-time"].forEach((id) => {
-        document.getElementById(id).addEventListener("change", refreshFormItemAvailability);
+        document.getElementById(id).addEventListener("change", () => {
+            const dateVal = document.getElementById("form-usage-date").value;
+            if (dateVal && dateVal < formatDateIso(new Date())) {
+                showMessage(document.getElementById("form-message"), "不可預約過去的日期", "error");
+            } else {
+                showMessage(document.getElementById("form-message"), "", "info");
+                showMessage(document.getElementById("global-message"), "", "info");
+            }
+            refreshFormItemAvailability();
+        });
     });
 
     document.getElementById("booking-form").addEventListener("submit", handleBookingSubmit);
@@ -683,7 +710,7 @@ function autoSelectSpaceKey() {
             qtyInput.disabled = false;
             qtyInput.value = "1";
             row.classList.add("is-checked");
-        } else if (reqType === "space_and_items") {
+        } else {
             cb.checked = false;
             qtyInput.disabled = true;
             row.classList.remove("is-checked");
