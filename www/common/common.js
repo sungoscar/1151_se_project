@@ -174,7 +174,8 @@ async function renderNavbar() {
     }
 
     // 模組連結：目前所在的模組加上 active
-    let linksHtml = "";
+    const isHome = location.pathname === "/" || location.pathname === "/index.html";
+    let linksHtml = `<a href="/" class="${isHome ? "active" : ""}">首頁</a>`;
     for (const link of NAV_LINKS) {
         const active = location.pathname.startsWith(link.href) ? "active" : "";
         linksHtml += `<a href="${link.href}" class="${active}">${link.text}</a>`;
@@ -201,11 +202,60 @@ async function renderNavbar() {
     const navbar = document.createElement("nav");
     navbar.className = "navbar";
     navbar.innerHTML = `
-        <a class="navbar-brand" href="/">管院空間管理系統</a>
-        <div class="navbar-links">${linksHtml}</div>
+        <div class="navbar-left">
+            <button type="button" class="navbar-hamburger" id="navbar-menu-toggle" aria-label="開啟功能選單" aria-expanded="false" aria-controls="navbar-drawer">
+                <span class="hamburger-icon" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+                <span class="navbar-hamburger-text">選單</span>
+            </button>
+            <a class="navbar-brand" href="/">管院空間管理系統</a>
+        </div>
         <div class="navbar-user">${userHtml}</div>
     `;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "navbar-drawer-backdrop";
+    backdrop.id = "navbar-drawer-backdrop";
+
+    const drawer = document.createElement("aside");
+    drawer.className = "navbar-drawer";
+    drawer.id = "navbar-drawer";
+    drawer.setAttribute("aria-label", "系統功能選單");
+    drawer.innerHTML = `
+        <div class="navbar-drawer-header">
+            <span class="navbar-drawer-title">功能選單</span>
+            <button type="button" class="navbar-drawer-close" id="navbar-drawer-close" aria-label="關閉功能選單">&times;</button>
+        </div>
+        <div class="navbar-drawer-links">${linksHtml}</div>
+    `;
+
+    document.body.prepend(drawer);
+    document.body.prepend(backdrop);
     document.body.prepend(navbar);
+
+    const toggleBtn = document.getElementById("navbar-menu-toggle");
+    const closeBtn = document.getElementById("navbar-drawer-close");
+
+    const setMenuOpen = (open) => {
+        drawer.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+        toggleBtn.classList.toggle("is-open", open);
+        toggleBtn.setAttribute("aria-expanded", String(open));
+    };
+
+    toggleBtn.addEventListener("click", () => {
+        setMenuOpen(!drawer.classList.contains("open"));
+    });
+    closeBtn.addEventListener("click", () => setMenuOpen(false));
+    backdrop.addEventListener("click", () => setMenuOpen(false));
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("open")) {
+            setMenuOpen(false);
+        }
+    });
 
     const logoutButton = document.getElementById("navbar-logout");
     if (logoutButton) {

@@ -1,28 +1,164 @@
 /* ==========================================================
-   www/index.css：首頁
+   www/index.css：首頁（大學系所專業入口樣式）
    ========================================================== */
 
-.welcome {
-    margin: 16px 0 24px;
+.home-shell {
+    padding-top: 8px;
+    padding-bottom: 40px;
+}
+
+.hero-banner {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-primary);
+    border-radius: var(--radius);
+    padding: 32px 32px 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+    gap: 28px;
+    align-items: center;
+}
+
+.dept-label {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.hero-content h1 {
+    margin: 0 0 12px;
+    font-size: 34px;
+    line-height: 1.25;
+    color: var(--color-text);
+}
+
+.hero-subtitle {
+    margin: 0;
+    font-size: 18px;
+    color: var(--color-text-muted);
+    max-width: 60ch;
+}
+
+.hero-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 24px;
+    border-left: 1px solid var(--color-border);
+}
+
+.guide-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    color: var(--color-text);
+}
+
+.guide-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
 }
 
 .module-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
 .module-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     color: var(--color-text);
     text-decoration: none;
-    transition: border-color 0.2s;
+    padding: 24px;
+    margin-bottom: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-white);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .module-card:hover {
     border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.module-card-top {
+    margin-bottom: 12px;
+}
+
+.module-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.badge-public {
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+.badge-member {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
 }
 
 .module-card h2 {
+    margin: 0 0 10px;
+    font-size: 23px;
     color: var(--color-primary);
+}
+
+.module-card p {
+    margin: 0 0 20px;
+    font-size: 17px;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    flex: 1;
+}
+
+.module-action {
+    display: inline-flex;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.module-card:hover .module-action {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+    .hero-banner {
+        grid-template-columns: 1fr;
+        padding: 24px;
+    }
+    .hero-guide {
+        padding-left: 0;
+        padding-top: 16px;
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+    }
+    .module-list {
+        grid-template-columns: 1fr;
+    }
 }
