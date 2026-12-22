@@ -140,7 +140,7 @@ uv run fastapi dev main.py
 uv run python -m unittest tests/test_booking.py -v
 
 ```
-##六、組員資料與分工說明
+## 六、組員資料與分工說明
 
 112213068 莊佩諺
 github 使用者名稱（peggykd 和 pei68)
