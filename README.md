@@ -142,27 +142,11 @@ uv run python -m unittest tests/test_booking.py -v
 ```
 ## 六、組員資料與分工說明
 
-112213068 莊佩諺
-github 使用者名稱（peggykd 和 pei68)
-工作內容
-1.空間/物品預約借用模組和公版框架
-2.功能整合與測試、debug 
-3.影片操作介紹（空間/物品預約借用模組）
-
-113213054 卓進幸
-github 使用者名稱（chrisyonoiskandar-ctrl)
-工作內容
-1. 排課模組前後端開發與衝突檢查
-2. 模組測試與 debug
-3. 影片操作介紹（排課模組）
-
-113213024 宋政賢
-github 使用者名稱 (sungoscar)
-工作內容
-1.管院空間查詢模組設計
-2.功能整合與測試、debug 
-3.影片操作介紹（管院空間查詢模組）
-
+| 學號 | 姓名 | GitHub 使用者名稱 | 工作內容 |
+| :---: | :---: | :---: | :--- |
+| 112213068 | 莊佩諺 | [peggykd](https://github.com/peggykd)<br>[pei68](https://github.com/pei68) | 1. 空間／物品預約借用模組開發與公版框架設計<br>2. 功能整合、測試與除錯（Debug）<br>3. 操作影片錄製與介紹（空間／物品預約借用模組） |
+| 113213054 | 卓進幸 | [chrisyonoiskandar-ctrl](https://github.com/chrisyonoiskandar-ctrl) | 1. 排課模組前後端開發與衝突檢查<br>2. 模組測試與除錯（Debug）<br>3. 操作影片錄製與介紹（排課模組） |
+| 113213024 | 宋政賢 | [sungoscar](https://github.com/sungoscar) | 1. 管院空間查詢模組開發<br>2. 功能整合、測試與除錯（Debug）<br>3. 操作影片錄製與介紹（管院空間查詢模組） |
 
 
 ### 建議功能驗收順序
