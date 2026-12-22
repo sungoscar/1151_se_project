@@ -65,6 +65,7 @@
 │   ├── booking/             # 預約借用前端
 │   └── course/              # 志願排課前端
 ├── tests/                   # 單元測試（test_booking.py、space/）
+├── sql/ibs_system.sql       # PostgreSQL 完整建表與預設初始資料 SQL 檔
 └── docs/DEV_SPEC.md         # 組內詳細開發與協作規格書
 ```
 
@@ -93,15 +94,17 @@ DATABASE_URL=postgresql://postgres:你的本機密碼@localhost:5432/ibs_system
 ```
 
 ### 3. 安裝依賴並啟動系統
-> 註：完整三模組合併程式位於 **`合併版`** 分支，請先切換至該分支再啟動。
 
 ```powershell
-git checkout 合併版
 uv sync
 uv run fastapi dev main.py
 ```
 
-啟動後系統會自動建立所有資料表並寫入測試帳號、官方教室資料與範例借用／課程資料。
+啟動後系統會自動建立所有資料表並寫入測試帳號、官方教室資料與範例借用／課程資料；若需手動匯入資料庫結構與預設資料，亦可直接執行專案隨附的 SQL 檔：
+
+```powershell
+psql -U postgres -d ibs_system -f sql/ibs_system.sql
+```
 
 ### 4. 主要頁面網址
 
