@@ -65,7 +65,6 @@
 │   ├── booking/             # 預約借用前端
 │   └── course/              # 志願排課前端
 ├── tests/                   # 單元測試（test_booking.py、space/）
-├── sql/ibs_system.sql       # PostgreSQL 完整建表與預設初始資料 SQL 檔
 └── docs/DEV_SPEC.md         # 組內詳細開發與協作規格書
 ```
 
@@ -94,17 +93,15 @@ DATABASE_URL=postgresql://postgres:你的本機密碼@localhost:5432/ibs_system
 ```
 
 ### 3. 安裝依賴並啟動系統
+> 註：完整三模組合併程式位於 **`合併版`** 分支，請先切換至該分支再啟動。
 
 ```powershell
+git checkout 合併版
 uv sync
 uv run fastapi dev main.py
 ```
 
-啟動後系統會自動建立所有資料表並寫入測試帳號、官方教室資料與範例借用／課程資料；若需手動匯入資料庫結構與預設資料，亦可直接執行專案隨附的 SQL 檔：
-
-```powershell
-psql -U postgres -d ibs_system -f sql/ibs_system.sql
-```
+啟動後系統會自動建立所有資料表並寫入測試帳號、官方教室資料與範例借用／課程資料。
 
 ### 4. 主要頁面網址
 
@@ -141,7 +138,16 @@ psql -U postgres -d ibs_system -f sql/ibs_system.sql
 ### 執行自動化單元測試
 ```powershell
 uv run python -m unittest tests/test_booking.py -v
+
 ```
+## 六、組員資料與分工說明
+
+| 學號 | 姓名 | GitHub 使用者名稱 | 工作內容 |
+| :---: | :---: | :---: | :--- |
+| 112213068 | 莊佩諺 | [peggykd](https://github.com/peggykd)<br>[pei68](https://github.com/pei68) | 1. 空間／物品預約借用模組開發與公版框架設計<br>2. 功能整合、測試與除錯（Debug）<br>3. 操作影片錄製與介紹（空間／物品預約借用模組） |
+| 113213054 | 卓進幸 | [chrisyonoiskandar-ctrl](https://github.com/chrisyonoiskandar-ctrl) | 1. 排課模組前後端開發與衝突檢查<br>2. 模組測試與除錯（Debug）<br>3. 操作影片錄製與介紹（排課模組） |
+| 113213024 | 宋政賢 | [sungoscar](https://github.com/sungoscar) | 1. 管院空間查詢模組開發<br>2. 功能整合、測試與除錯（Debug）<br>3. 操作影片錄製與介紹（管院空間查詢模組） |
+
 
 ### 建議功能驗收順序
 1. **免登入瀏覽空間**：訪客開啟 `/space/`，測試樓層切換、平面圖縮放滑桿、點選教室與 360° 全景。
